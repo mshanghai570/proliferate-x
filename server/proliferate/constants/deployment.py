@@ -30,6 +30,6 @@ SUPPORT_KIND_OPERATOR = "operator"
 SUPPORT_KIND_NONE = "none"
 
 # Hosted-product identity and vendor destinations.
-VENDOR_DISPLAY_NAME = "Proliferate"
+VENDOR_DISPLAY_NAME = "Proliferate X"
 VENDOR_SUPPORT_EMAIL = "support@proliferate.com"
 VENDOR_PRICING_URL = "https://proliferate.com/pricing"

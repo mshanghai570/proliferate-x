@@ -8,7 +8,7 @@ import { crashRecoverySupportDestination } from "#product/lib/domain/support/sup
 /**
  * Resolve a support action that remains usable after the normal product tree
  * has crashed. Capability routing still prevents self-managed users from being
- * sent to Proliferate vendor support.
+ * sent to Proliferate X vendor support.
  */
 export function useCrashRecoverySupportAction(): (() => Promise<void>) | null {
   const host = useProductHost();

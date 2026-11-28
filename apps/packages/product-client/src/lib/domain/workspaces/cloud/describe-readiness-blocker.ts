@@ -60,7 +60,7 @@ export function describeReadinessBlocker(
       // Gate 2 predates the GitHub setup entirely — existing copy, no checklist.
       return {
         title: "Sign in to continue",
-        description: `Sign in to Proliferate to ${operation}.`,
+        description: `Sign in to Proliferate X to ${operation}.`,
         actionLabel: "Sign in",
         onAction: input.onSignIn,
       };

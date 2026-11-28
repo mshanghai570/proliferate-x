@@ -2,38 +2,39 @@ export const HARNESS_PANE_COPY = {
   surfaceCloud: "Cloud",
   surfaceLocal: "Local",
   authenticationTitle: "Authentication",
+  signInTitle: "Authentication",
   runtimeTitle: "Runtime",
   runtimeDescription: (surface: "cloud" | "local") =>
     surface === "local"
       ? "Installation and readiness on this machine."
-      : "Installation and readiness in Proliferate Cloud.",
+      : "Installation and readiness in Proliferate X Cloud.",
   runtimeChecking: "Checking",
   runtimeUnavailable: "Unavailable",
   runtimeNotReported: "Not reported",
   runtimeCheckingDescription: (surface: "cloud" | "local") =>
     surface === "local"
       ? "Checking this machine for this harness."
-      : "Checking Proliferate Cloud for this harness.",
+      : "Checking Proliferate X Cloud for this harness.",
   runtimeUnavailableDescription: (surface: "cloud" | "local") =>
     surface === "local"
       ? "Could not read harness readiness from this machine."
-      : "Could not read harness readiness from Proliferate Cloud.",
+      : "Could not read harness readiness from Proliferate X Cloud.",
   runtimeReadyDescription: (surface: "cloud" | "local") =>
     surface === "local"
       ? "Installed and available on this machine."
-      : "Installed and available in Proliferate Cloud.",
+      : "Installed and available in Proliferate X Cloud.",
   runtimeUnsupportedDescription: (surface: "cloud" | "local") =>
     surface === "local"
       ? "This harness is not supported on this machine."
-      : "This harness is not supported in Proliferate Cloud.",
+      : "This harness is not supported in Proliferate X Cloud.",
   runtimeStatusDescription: (statusLabel: string, surface: "cloud" | "local") =>
     surface === "local"
       ? `${statusLabel} on this machine.`
-      : `${statusLabel} in Proliferate Cloud.`,
+      : `${statusLabel} in Proliferate X Cloud.`,
   runtimeNotReportedDescription: (surface: "cloud" | "local") =>
     surface === "local"
       ? "This machine has not reported this harness yet."
-      : "Proliferate Cloud has not reported this harness yet.",
+      : "Proliferate X Cloud has not reported this harness yet.",
   // §1 — the harness identity line. Who makes this tool, not what this page
   // does (the page's sections already say that).
   harnessIdentity: {
@@ -46,13 +47,13 @@ export const HARNESS_PANE_COPY = {
   installGateTitle: (displayName: string) => `Install ${displayName}`,
   installGateDescription: (surface: "cloud" | "local", displayName: string) =>
     surface === "local"
-      ? `Install ${displayName} and its Proliferate adapter on this machine.`
-      : `Install ${displayName} and its Proliferate adapter in Proliferate Cloud.`,
+      ? `Install ${displayName} and its Proliferate X adapter on this machine.`
+      : `Install ${displayName} and its Proliferate X adapter in Proliferate X Cloud.`,
   installingGateTitle: (displayName: string) => `Installing ${displayName}`,
   installingGateDescription: (surface: "cloud" | "local") =>
     surface === "local"
       ? "Downloading and preparing the managed tools on this machine."
-      : "Downloading and preparing the managed tools in Proliferate Cloud.",
+      : "Downloading and preparing the managed tools in Proliferate X Cloud.",
   addApiKeyError: "Could not add the API key.",
   removeVariable: "Remove variable",
   runLogin: "Authenticate",
@@ -134,7 +135,7 @@ export const HARNESS_PANE_COPY = {
   // bridge, so `connectionState` never leaves its initial "connecting"). A
   // terminal fact, not a connection in progress: never spin for it.
   allModelsLocalUnavailableTitle: "Local models aren't available here",
-  allModelsLocalUnavailableSuffix: "The local runtime is part of the Proliferate desktop app.",
+  allModelsLocalUnavailableSuffix: "The local runtime is part of the Proliferate X desktop app.",
   // E-R23 — query-core parked the request because the browser is offline.
   // Nothing is in flight and nothing failed; the network returning resumes it.
   allModelsOfflineTitle: "You're offline",
@@ -153,10 +154,10 @@ export const HARNESS_PANE_COPY = {
   // E-R30 — reserved for the case where nothing came back at all. A non-2xx
   // response IS a response, so claiming silence for it asserts a cause that
   // was never established.
-  allModelsCloudUnreachableReason: "Proliferate Cloud didn't respond.",
+  allModelsCloudUnreachableReason: "Proliferate X Cloud didn't respond.",
   // E-R30 — the server answered with an error the pane has no specific arm
   // for. All that is established is that the read failed at the cloud hop.
-  allModelsCloudErrorReason: "Proliferate Cloud returned an error.",
+  allModelsCloudErrorReason: "Proliferate X Cloud returned an error.",
   // The enabled-but-never-started read. Unreachable in query-core today, but
   // enumerated with a cure that works rather than folded into another arm.
   allModelsNotReadYetTitle: "Models haven't been read yet",
@@ -177,7 +178,7 @@ export const HARNESS_PANE_COPY = {
   providerConsoleLink: "Get an API key",
   providerDocsLink: "Docs",
   // Method card labels.
-  methodGateway: "Proliferate gateway",
+  methodGateway: "Proliferate X gateway",
   methodGatewayDescription: "Use managed model access.",
   methodApiKey: "API key",
   methodApiKeyDescription: "Use a saved provider key.",
@@ -205,7 +206,7 @@ export const HARNESS_PANE_COPY = {
     "The sign-in did not produce a seat. Close the terminal and try again.",
   seatUploadFailed: "Could not save the seat — re-run the sign-in.",
   seatUploadGithubLinkRequired:
-    "Your Proliferate account isn't linked to GitHub yet. Connect GitHub in Settings → Account, then add the login again.",
+    "Your Proliferate X account isn't linked to GitHub yet. Connect GitHub in Settings → Account, then add the login again.",
   seatEmptyList: "No Claude.ai logins yet.",
   seatRemove: "Remove",
   seatRemoveError: "Could not remove the seat.",
@@ -217,10 +218,12 @@ export const HARNESS_PANE_COPY = {
     count === 1 ? "1 model" : `${count} models`,
   // CLI session expiry (header badge, warning tone).
   cliExpired: "Credentials expired",
+  signInDescription: (displayName: string) =>
+    `Sign in to Proliferate X Cloud to manage how ${displayName} authenticates to models.`,
   authenticationDescription: (displayName: string, surface: "cloud" | "local") =>
     surface === "local"
       ? `How ${displayName} authenticates to models on this machine.`
-      : `How ${displayName} authenticates to models in Proliferate Cloud.`,
+      : `How ${displayName} authenticates to models in Proliferate X Cloud.`,
   // The merged header status badge (design-handoff v2): the state is said
   // exactly once, in the Authentication/Providers section header.
   authBadgeAuthenticated: "Authenticated",
@@ -277,10 +280,10 @@ export const HARNESS_PANE_COPY = {
   updateStartedToast: (displayName: string, surface: "cloud" | "local") =>
     surface === "local"
       ? `Updating ${displayName} on this machine.`
-      : `Updating ${displayName} in Proliferate Cloud.`,
+      : `Updating ${displayName} in Proliferate X Cloud.`,
   // R2.0 (always-managed install): one-time notice when a managed copy lands
   // alongside a harness the user already had on PATH.
-  managedNoticeTitle: "Proliferate now maintains its own managed copy",
+  managedNoticeTitle: "Proliferate X now maintains its own managed copy",
   managedNoticeDescription: (displayName: string) =>
     `Your own ${displayName} install is untouched and never modified.`,
   managedNoticeDismiss: "Got it",

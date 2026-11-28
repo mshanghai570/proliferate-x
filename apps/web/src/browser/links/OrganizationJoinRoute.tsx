@@ -42,7 +42,7 @@ export function OrganizationJoinRoute() {
         justifyContent: "center",
       }}
     >
-      Opening Proliferate…
+      Opening Proliferate X…
     </output>
   );
 }

@@ -16,7 +16,7 @@ const CLI_OUTPUT_FRAME_TIMEOUT: std::time::Duration = std::time::Duration::from_
 
 #[derive(Parser)]
 #[command(name = "proliferate-debug")]
-#[command(about = "Export and query local Proliferate diagnostics")]
+#[command(about = "Export and query local Proliferate X diagnostics")]
 #[command(version)]
 struct Cli {
     #[arg(long, global = true)]

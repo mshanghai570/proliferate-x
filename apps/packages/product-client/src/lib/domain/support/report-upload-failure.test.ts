@@ -22,7 +22,7 @@ describe("describeSupportReportUploadFailure", () => {
       kind: "auth_required",
       retryable: true,
       retryDelayMs: 5 * 60_000,
-      toastMessage: "Sign in to Proliferate Cloud to send support reports. Report is queued.",
+      toastMessage: "Sign in to Proliferate X Cloud to send support reports. Report is queued.",
     });
   });
 

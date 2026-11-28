@@ -1,3 +1,3 @@
 """App-level constants."""
 
-APP_NAME = "Proliferate API"
+APP_NAME = "Proliferate X API"

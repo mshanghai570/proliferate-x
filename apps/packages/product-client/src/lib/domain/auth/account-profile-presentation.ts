@@ -80,7 +80,7 @@ export function getAccountProfileSummary({
     return CAPABILITY_COPY.githubSignedInUnavailableDescription;
   }
   if (isAuthenticated) {
-    return "Signed in to Proliferate.";
+    return "Signed in to Proliferate X.";
   }
   if (localMode) {
     return CAPABILITY_COPY.accountLocalDescription;

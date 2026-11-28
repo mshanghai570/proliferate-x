@@ -1,17 +1,17 @@
 use std::path::PathBuf;
 
 use axum::{
-    body::{Body, to_bytes},
-    http::{Request, StatusCode, header},
+    body::{to_bytes, Body},
+    http::{header, Request, StatusCode},
     response::Response,
 };
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 use tower::util::ServiceExt;
 use uuid::Uuid;
 
 use super::{auth, router::build_router};
 use crate::{
-    app::{AppState, test_support},
+    app::{test_support, AppState},
     domains::agents::installer::seed::AgentSeedStore,
     persistence::Db,
 };
@@ -117,6 +117,7 @@ async fn all_management_routes_are_behind_the_runtime_bearer_boundary() {
             Some(json!(true)),
         ),
         ("DELETE", "/v1/mcp-servers/server-id", None),
+        ("POST", "/v1/mcp-servers/server-id/probe", None),
     ] {
         let response = router
             .clone()
@@ -511,10 +512,87 @@ fn workspace_scoped_claims_cannot_manage_runtime_global_mcp_servers() {
         (Method::POST, "/v1/mcp-servers"),
         (Method::PUT, "/v1/mcp-servers/server-id/enabled"),
         (Method::DELETE, "/v1/mcp-servers/server-id"),
+        (Method::POST, "/v1/mcp-servers/server-id/probe"),
     ] {
         assert!(matches!(
             auth::user_route_allowed(&method, path, &claim),
             Err(auth::AuthError::UnsupportedRoute)
         ));
     }
+}
+
+#[tokio::test]
+async fn probe_unknown_saved_row_is_bounded_404() {
+    let _lock = test_support::lock_env().await;
+    let _bearer = test_support::set_bearer_token_env(Some(BEARER));
+    let _key = test_support::set_data_key_env(Some(DATA_KEY));
+    let home = RuntimeHome::new();
+    let router = build_router(state(&home));
+
+    let response = router
+        .oneshot(request(
+            "POST",
+            "/v1/mcp-servers/missing-server/probe",
+            None,
+            true,
+        ))
+        .await
+        .expect("router responds");
+    assert_bounded_error(
+        response,
+        StatusCode::NOT_FOUND,
+        "MCP_SERVER_NOT_FOUND",
+        &["missing-server"],
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn probe_result_does_not_echo_configuration_or_secrets() {
+    let _lock = test_support::lock_env().await;
+    let _bearer = test_support::set_bearer_token_env(Some(BEARER));
+    let _key = test_support::set_data_key_env(Some(DATA_KEY));
+    let home = RuntimeHome::new();
+    let router = build_router(state(&home));
+
+    let created = router
+        .clone()
+        .oneshot(request(
+            "POST",
+            "/v1/mcp-servers",
+            Some(json!({
+                "serverName": "probe-redaction",
+                "config": {
+                    "transport": "stdio",
+                    "command": "/usr/bin/false",
+                    "args": ["/private/user/home"],
+                    "env": [{"name": "ACCESS_TOKEN", "value": STDIO_SECRET}]
+                }
+            })),
+            true,
+        ))
+        .await
+        .expect("router responds");
+    assert_eq!(created.status(), StatusCode::CREATED);
+    let created: Value = serde_json::from_str(&response_text(created).await).expect("created row");
+    let id = created["id"].as_str().expect("created id");
+
+    let response = router
+        .oneshot(request(
+            "POST",
+            &format!("/v1/mcp-servers/{id}/probe"),
+            None,
+            true,
+        ))
+        .await
+        .expect("router responds");
+    assert_eq!(response.status(), StatusCode::OK);
+    let body = response_text(response).await;
+    for leaked in [STDIO_SECRET, "/usr/bin/false", "/private/user/home"] {
+        assert!(!body.contains(leaked), "probe response leaked {leaked:?}");
+    }
+    let result: Value = serde_json::from_str(&body).expect("probe result");
+    assert_eq!(result["ok"], false);
+    assert_eq!(result["transport"], "stdio");
+    assert!(result["failureCode"].is_string());
 }

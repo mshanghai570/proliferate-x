@@ -2,7 +2,7 @@ export const CAPABILITY_COPY = {
   cloudDisabledDescription:
     "Cloud workspaces require a reachable control plane.",
   cloudDisabledDetails:
-    "Proliferate could not reach the configured control plane. Local workspaces remain available.",
+    "Proliferate X could not reach the configured control plane. Local workspaces remain available.",
   cloudDisabledTooltip:
     "Cloud workspaces are unavailable because the configured control plane could not be reached.",
   cloudSignInDescription:
@@ -39,5 +39,5 @@ export const CAPABILITY_COPY = {
   supportGmailLabel: "Open Gmail",
   supportOutlookLabel: "Open Outlook",
   supportMailAppLabel: "Mail app",
-  supportEmailSubject: "Proliferate support",
+  supportEmailSubject: "Proliferate X support",
 } as const;

@@ -1,10 +1,10 @@
 {
-  "productName": "Proliferate Local",
+  "productName": "Proliferate X Local",
   "identifier": "com.proliferate.app.local",
   "app": {
     "windows": [
       {
-        "title": "Proliferate Dev",
+        "title": "Proliferate X Dev",
         "width": 1440,
         "height": 900,
         "minWidth": 1024,

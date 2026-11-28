@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::{atomic::AtomicBool, Arc, Mutex as StdMutex};
 use std::time::Duration;
@@ -109,7 +110,12 @@ fn find_anyharness_binary() -> Option<String> {
     }
 
     if let Ok(p) = std::env::var("ANYHARNESS_BIN") {
-        return Some(p);
+        let path = Path::new(&p);
+        // Keep command-name overrides working, but never return a known
+        // placeholder file: it exits before the runtime becomes healthy.
+        if !path.is_file() || !is_placeholder_sidecar(path) {
+            return Some(p);
+        }
     }
 
     // Bundled sidecar: Tauri places externalBin binaries next to the app executable.
@@ -118,23 +124,43 @@ fn find_anyharness_binary() -> Option<String> {
             let target = current_target_triple();
             let sidecar_name = format!("anyharness-{target}");
             let sidecar_path = exe_dir.join(&sidecar_name);
-            if sidecar_path.is_file() {
+            if usable_sidecar(&sidecar_path) {
                 return Some(sidecar_path.to_string_lossy().into_owned());
             }
             // Also check without target suffix (dev builds)
             let plain = exe_dir.join("anyharness");
-            if plain.is_file() {
+            if usable_sidecar(&plain) {
                 return Some(plain.to_string_lossy().into_owned());
             }
         }
     }
 
-    for candidate in development_anyharness_candidates() {
-        if Path::new(&candidate).is_file() {
-            return Some(candidate);
-        }
+    for candidate in development_anyharness_candidates()
+        .into_iter()
+        .map(PathBuf::from)
+        .filter(|candidate| usable_sidecar(candidate))
+    {
+        return Some(candidate.to_string_lossy().into_owned());
     }
     Some("anyharness".to_string())
+}
+
+fn usable_sidecar(path: &Path) -> bool {
+    path.is_file() && !is_placeholder_sidecar(path)
+}
+
+/// A stale placeholder left by an earlier unsupported-target build must never
+/// win over a real binary later in the search order.
+fn is_placeholder_sidecar(path: &Path) -> bool {
+    let Ok(mut file) = std::fs::File::open(path) else {
+        return false;
+    };
+    let mut prefix = [0_u8; 512];
+    let Ok(read) = file.read(&mut prefix) else {
+        return false;
+    };
+    let text = String::from_utf8_lossy(&prefix[..read]);
+    text.contains("sidecar is not available") || text.contains("unsupported target placeholder")
 }
 
 fn development_anyharness_candidates() -> Vec<String> {

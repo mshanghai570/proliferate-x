@@ -78,7 +78,7 @@ export interface BuildSessionDebugLocatorInput {
 }
 
 const LOCATOR_CONTEXT =
-  "Use this JSON to debug a Proliferate AnyHarness workspace or session. Prefer the API paths for cloud runtimes. For local runtimes, inspect runtime.dbPath with the SQLite queries below. Full event exports may include prompts, raw notifications, tool output, file paths, and runtime metadata.";
+  "Use this JSON to debug a Proliferate X AnyHarness workspace or session. Prefer the API paths for cloud runtimes. For local runtimes, inspect runtime.dbPath with the SQLite queries below. Full event exports may include prompts, raw notifications, tool output, file paths, and runtime metadata.";
 
 const SQLITE_TABLES: SessionDebugSqliteInfo["tables"] = {
   sessions: "sessions",

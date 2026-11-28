@@ -90,7 +90,7 @@ async function processCallback(
 
   if (isPendingDesktopAuthExpired(pending)) {
     // Terminal: clear only the expired transaction, no exchange.
-    const message = "Authentication expired. Start again from Proliferate.";
+    const message = "Authentication expired. Start again from Proliferate X.";
     await clearPendingGitHubAuth(pending.state, new Error(message));
     publishCallbackIssue({ kind: "callback_failed", reason: "expired" }, message, deps);
     return false;
@@ -101,7 +101,7 @@ async function processCallback(
     // and leave the pending record intact so its own callback can still land.
     publishCallbackIssue(
       { kind: "callback_failed", reason: "state_mismatch" },
-      "Proliferate ignored a stale browser callback because it did not match the active auth flow.",
+      "Proliferate X ignored a stale browser callback because it did not match the active auth flow.",
       deps,
     );
     return false;

@@ -92,4 +92,22 @@ describe("McpServersClient", () => {
     expect(url).toBe("http://runtime.test/v1/mcp-servers/mcp%2F1");
     expect(options.method).toBe("DELETE");
   });
+
+  it("probes only a saved encoded id with no draft configuration", async () => {
+    const result = {
+      ok: true,
+      transport: "stdio",
+      toolCount: 3,
+      durationMs: 42,
+      failureCode: null,
+    };
+    const fetch = vi.fn(async () => new Response(JSON.stringify(result)));
+    const client = new AnyHarnessClient({ baseUrl: "http://runtime.test", fetch });
+
+    await expect(client.mcpServers.probe("mcp/1")).resolves.toEqual(result);
+    const [url, options] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://runtime.test/v1/mcp-servers/mcp%2F1/probe");
+    expect(options.method).toBe("POST");
+    expect(options.body).toBeUndefined();
+  });
 });

@@ -22,7 +22,7 @@ export function UpdateRestartDialog() {
   const runningSummaries = useRunningAgentSummaries();
 
   const ready = availableVersion
-    ? `Proliferate ${availableVersion} is ready.`
+    ? `Proliferate X ${availableVersion} is ready.`
     : "The update is ready.";
   const hasRunning = runningCount > 0;
   const runningLabel = runningCount === 1

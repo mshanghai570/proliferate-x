@@ -88,7 +88,7 @@ export function describeSupportReportUploadFailure(
       message,
       retryable: true,
       retryDelayMs: RETRY_AFTER_SIGN_IN_DELAY_MS,
-      toastMessage: "Sign in to Proliferate Cloud to send support reports. Report is queued.",
+      toastMessage: "Sign in to Proliferate X Cloud to send support reports. Report is queued.",
       toastCooldownMs: BLOCKED_TOAST_COOLDOWN_MS,
     };
   }
@@ -99,7 +99,7 @@ export function describeSupportReportUploadFailure(
       message,
       retryable: true,
       retryDelayMs: CONFIG_RETRY_DELAY_MS,
-      toastMessage: "Support uploads need Proliferate Cloud configuration. Report is queued.",
+      toastMessage: "Support uploads need Proliferate X Cloud configuration. Report is queued.",
       toastCooldownMs: BLOCKED_TOAST_COOLDOWN_MS,
     };
   }

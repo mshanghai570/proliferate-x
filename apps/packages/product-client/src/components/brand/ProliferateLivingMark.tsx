@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
+import { ProliferateXMark } from "#product/components/brand/ProliferateXMark";
 import { twMerge } from "#product/primitives/utils/tw-merge";
-import { ProliferateIcon } from "#product/primitives/icons/proliferate-icons";
 
 interface ProliferateLivingMarkProps {
   className?: string;
@@ -15,7 +15,7 @@ interface ProliferateLivingMarkProps {
 }
 
 /**
- * The pre-app brand mark: the plain Proliferate icon, quietly alive.
+ * The pre-app brand mark: the plain Proliferate X icon, quietly alive.
  * While pending it breathes (slow opacity oscillation, compositor-only,
  * css `.animate-brand-mark-breathe`); on `complete` it takes one settling
  * breath to full presence and latches `onResolved` exactly once so gates
@@ -54,7 +54,7 @@ export function ProliferateLivingMark({
         )}
         data-testid={testIds?.iconLayer}
       >
-        <ProliferateIcon className={twMerge("icon-display text-foreground", className)} />
+        <ProliferateXMark className={twMerge("icon-display", className)} />
       </span>
     </div>
   );

@@ -2,6 +2,7 @@ import type {
   BillingGrantAllocationView,
   BillingPlanView,
 } from "#product/lib/domain/billing/billing-plan";
+import { PRODUCT_DISPLAY_NAME } from "#product/copy/product/brand-copy";
 
 export function planStatus(plan: BillingPlanView): {
   label: string;
@@ -46,7 +47,7 @@ export function runtimeUsage(plan: BillingPlanView): {
     : null;
 
   return {
-    label: "Proliferate Credits available",
+    label: `${PRODUCT_DISPLAY_NAME} Credits available`,
     primary: formatCredits(remaining),
     detail: `${formatCredits(used)} used${total ? ` of ${formatCredits(total)}` : ""}`,
     percent,
@@ -179,7 +180,7 @@ export function overageSummary(plan: BillingPlanView): {
     return {
       title: "Credit top up",
       enabled: plan.overageEnabled,
-      description: "Allow additional Proliferate Credits after prepaid credits are exhausted.",
+      description: `Allow additional ${PRODUCT_DISPLAY_NAME} Credits after prepaid credits are exhausted.`,
     };
   }
   return null;
@@ -252,7 +253,7 @@ export function startBlockTitle(reason: string | null | undefined): string {
 export function startBlockDescription(reason: string | null | undefined): string {
   switch (reason) {
     case "credits_exhausted":
-      return "Included Proliferate Credits have been used for this period.";
+      return `Included ${PRODUCT_DISPLAY_NAME} Credits have been used for this period.`;
     case "overage_disabled":
       return "Enable top up or wait for the next billing period.";
     case "cap_exhausted":

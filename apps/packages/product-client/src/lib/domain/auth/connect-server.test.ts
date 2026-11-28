@@ -97,7 +97,7 @@ describe("isServerMetaShape", () => {
     expect(isServerMetaShape({ ...validMeta, serverVersion: 3 })).toBe(false);
   });
 
-  it("rejects an unrelated JSON body (e.g. a non-Proliferate server on that host)", () => {
+  it("rejects an unrelated JSON body (e.g. a non-Proliferate X server on that host)", () => {
     expect(isServerMetaShape({ status: "ok" })).toBe(false);
   });
 

@@ -130,7 +130,7 @@ describe("HarnessPane visual hierarchy", () => {
 
     expect(container.querySelector('[data-harness-runtime-state="login_required"]')).not.toBeNull();
     expect(screen.getByText("Login required")).toBeTruthy();
-    expect(screen.getByText("Sign in with Claude Code in Proliferate.")).toBeTruthy();
+    expect(screen.getByText("Sign in with Claude Code in Proliferate X.")).toBeTruthy();
     expect(screen.getByText("Authentication")).toBeTruthy();
   });
 
@@ -173,7 +173,7 @@ describe("HarnessPane visual hierarchy", () => {
 
     expect(screen.getByRole("button", { name: "Install Claude Code" })).toBeTruthy();
     expect(
-      screen.getByText("Install Claude Code and its Proliferate adapter on this machine."),
+      screen.getByText("Install Claude Code and its Proliferate X adapter on this machine."),
     ).toBeTruthy();
     expect(screen.queryByText("Authentication")).toBeNull();
     expect(screen.queryByText("Runtime")).toBeNull();

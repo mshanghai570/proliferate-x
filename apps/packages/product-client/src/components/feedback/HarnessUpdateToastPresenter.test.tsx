@@ -574,10 +574,10 @@ describe("cloud vs local toast ids", () => {
     const toastInput = raisedWithId(CLOUD_HARNESS_UPDATE_TOAST_ID) as { title: string };
     expect(toastInput.title).toBe("Installing Claude Code");
     // The label this test names — a workspace target suffix like
-    // "· This machine" — was "Proliferate Cloud", not the literal word
+    // "· This machine" — was "Proliferate X Cloud", not the literal word
     // "workspace" (D-R3: the old assertion could never fail against any
     // version of this presenter).
-    expect(JSON.stringify(toastInput)).not.toMatch(/Proliferate Cloud/i);
+    expect(JSON.stringify(toastInput)).not.toMatch(/Proliferate X Cloud/i);
   });
 
   it("can keep deterministic playground progress local-only", async () => {

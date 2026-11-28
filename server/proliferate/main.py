@@ -1,4 +1,4 @@
-"""Proliferate API — FastAPI application factory."""
+"""Proliferate X API — FastAPI application factory."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager

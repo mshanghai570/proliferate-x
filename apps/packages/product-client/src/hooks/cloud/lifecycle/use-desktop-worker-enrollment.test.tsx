@@ -307,7 +307,7 @@ describe("useDesktopWorkerEnrollment", () => {
             id: "desktop-worker-startup-failure",
             headline: "Integrations unavailable",
             consequence:
-              "Proliferate will keep trying in the background. Retry now, or dismiss this notice.",
+              "Proliferate X will keep trying in the background. Retry now, or dismiss this notice.",
             cause: "worker exited: enrollment contract mismatch",
             retry: expect.any(Function),
             onDismiss: expect.any(Function),
@@ -348,7 +348,7 @@ describe("useDesktopWorkerEnrollment", () => {
       deps,
     ) => {
       deps.onFailure(
-        "Cannot replace worker credentials while a Proliferate Worker is still running.",
+        "Cannot replace worker credentials while a Proliferate X Worker is still running.",
       );
       return false;
     });
@@ -361,7 +361,7 @@ describe("useDesktopWorkerEnrollment", () => {
           expect.objectContaining({
             headline: "Integrations unavailable",
             consequence:
-              "An earlier Proliferate Worker is still running. Quit other Proliferate apps; if none are open, restart your computer, then retry.",
+              "An earlier Proliferate X Worker is still running. Quit other Proliferate X apps; if none are open, restart your computer, then retry.",
           }),
         ],
       ]);

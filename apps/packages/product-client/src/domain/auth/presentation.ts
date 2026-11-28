@@ -22,7 +22,7 @@ export const AUTH_PASSWORD_COPY = {
 export const AUTH_REQUIRED_GITHUB_COPY = {
   title: "Connect GitHub",
   subtitle:
-    "Proliferate runs cloud sessions on your behalf. Linking GitHub gives agents the access they need to read and modify your repos.",
+    "Proliferate X runs cloud sessions on your behalf. Linking GitHub gives agents the access they need to read and modify your repos.",
   footer: "We only request the permissions needed to materialize sandboxes and push branches.",
 } as const;
 

@@ -19,6 +19,6 @@ export function buildCloudAdminRequestMessage(input: {
     : "";
   return (
     `Please install the Proliferate GitHub App for ${org}${repoSuffix} `
-    + `so we can use Proliferate Cloud: ${input.installUrl}`
+    + `so we can use Proliferate X Cloud: ${input.installUrl}`
   );
 }

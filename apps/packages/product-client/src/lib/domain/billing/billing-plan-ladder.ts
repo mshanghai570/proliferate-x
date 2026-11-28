@@ -1,3 +1,5 @@
+import { PRODUCT_DISPLAY_NAME } from "#product/copy/product/brand-copy";
+
 export type BillingPlanKey = "free" | "core" | "enterprise";
 export type BillingPlanCell = boolean | string;
 
@@ -34,7 +36,7 @@ export const BILLING_PLAN_COLUMNS: BillingPlanColumn[] = [
     billing: "Includes 5 PCUs",
     highlightsLabel: "Includes",
     highlights: [
-      "5 Proliferate Credits",
+      `5 ${PRODUCT_DISPLAY_NAME} Credits`,
       "1 workflow per person",
       "Up to 5 team members",
       "Hosted gateway auth",
@@ -68,7 +70,7 @@ export const BILLING_PLAN_COLUMNS: BillingPlanColumn[] = [
     billing: "Custom credits, deployment, and contract terms",
     highlightsLabel: "Everything in Core, plus",
     highlights: [
-      "Custom Proliferate Credits",
+      `Custom ${PRODUCT_DISPLAY_NAME} Credits`,
       "Org-wide secrets and audit trails",
       "Bring your own model credentials",
       "Custom instance types or VPC deployment",
@@ -81,7 +83,7 @@ export const BILLING_PLAN_SECTIONS: BillingPlanSection[] = [
   {
     title: "Usage and limits",
     rows: [
-      { label: "Proliferate Credits", values: { free: "5 PCUs", core: "Core plan allowance", enterprise: "Custom" } },
+      { label: `${PRODUCT_DISPLAY_NAME} Credits`, values: { free: "5 PCUs", core: "Core plan allowance", enterprise: "Custom" } },
       { label: "Credit packs", values: { free: "Included", core: "20 / 50 / 100 / 200 / 500 PCUs", enterprise: "Custom" } },
       { label: "Credit top up", values: { free: false, core: "Capped billing", enterprise: "Custom" } },
       { label: "Workflows per person", values: { free: "1", core: "Unlimited", enterprise: "Unlimited" } },

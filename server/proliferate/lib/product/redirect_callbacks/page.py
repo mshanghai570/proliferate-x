@@ -192,7 +192,7 @@ def render_redirect_callback_page(
     <main>
       <div class="stack">
         <div class="intro">
-          <div class="mark" aria-label="Loading Proliferate">
+          <div class="mark" aria-label="Loading Proliferate X">
             <span class="braille" aria-hidden="true"></span>
           </div>
           <div class="copy">
@@ -337,11 +337,11 @@ def render_redirect_callback_page(
   </head>
   <body>
     <main>
-      <div class="brand" aria-label="Proliferate">
+      <div class="brand" aria-label="Proliferate X">
         <span class="brand-mark">
 {_PROLIFERATE_MARK_SVG}
         </span>
-        <span class="brand-name">Proliferate</span>
+        <span class="brand-name">Proliferate X</span>
       </div>
       <div class="status tone-{safe_tone}">{escaped_status_label}</div>
       <h1>{escaped_title}</h1>

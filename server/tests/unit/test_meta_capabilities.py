@@ -106,7 +106,7 @@ def test_capabilities_hosted_product() -> None:
     )
 
     assert caps.deployment.mode == "hosted_product"
-    assert caps.deployment.displayName == "Proliferate"
+    assert caps.deployment.displayName == "Proliferate X"
     assert caps.billing is True
     assert caps.usageMetering is True
     assert caps.cloudWorkspaces is True

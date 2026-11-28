@@ -99,7 +99,7 @@ SEED_DEFINITIONS: tuple[SeedDefinition, ...] = (
         namespace="context7",
         display_name="Context7",
         description=(
-            "Use Context7 when Proliferate needs current, version-specific documentation "
+            "Use Context7 when Proliferate X needs current, version-specific documentation "
             "and code examples for the libraries in your project."
         ),
         auth_kind="api_key",
@@ -126,7 +126,7 @@ SEED_DEFINITIONS: tuple[SeedDefinition, ...] = (
         namespace="exa",
         display_name="Exa",
         description=(
-            "Use Exa when Proliferate needs fast web, docs, and code context from "
+            "Use Exa when Proliferate X needs fast web, docs, and code context from "
             "Exa's search infrastructure."
         ),
         auth_kind="api_key",
@@ -152,7 +152,7 @@ SEED_DEFINITIONS: tuple[SeedDefinition, ...] = (
         namespace="tavily",
         display_name="Tavily",
         description=(
-            "Use Tavily when Proliferate needs web search plus extraction and crawl "
+            "Use Tavily when Proliferate X needs web search plus extraction and crawl "
             "tools for deeper research tasks."
         ),
         auth_kind="api_key",
@@ -401,7 +401,7 @@ SEED_DEFINITIONS: tuple[SeedDefinition, ...] = (
         display_name="Neon Postgres",
         description=(
             "Use Neon to inspect Neon projects, database branches, and schema context "
-            "through Neon's hosted MCP server. Proliferate starts Neon MCP in read-only mode."
+            "through Neon's hosted MCP server. Proliferate X starts Neon MCP in read-only mode."
         ),
         auth_kind="api_key",
         oauth_client_mode=None,

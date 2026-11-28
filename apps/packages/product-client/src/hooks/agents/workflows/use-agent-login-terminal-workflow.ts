@@ -26,7 +26,7 @@ export interface AgentLoginTerminalSession {
 function toErrorMessage(error: unknown): string {
   if (error instanceof AnyHarnessError) {
     if (error.problem.status === 404) {
-      return "The current AnyHarness runtime does not expose in-product auth terminals yet. Restart Proliferate so the bundled runtime picks up the latest auth support.";
+      return "The current AnyHarness runtime does not expose in-product auth terminals yet. Restart Proliferate X so the bundled runtime picks up the latest auth support.";
     }
     return error.problem.detail ?? error.problem.title;
   }

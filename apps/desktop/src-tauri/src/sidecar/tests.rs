@@ -11,6 +11,30 @@ fn hosted_env_lookup(key: &str) -> Option<String> {
 }
 
 #[test]
+fn placeholder_sidecar_is_not_a_usable_candidate() {
+    let directory = std::env::temp_dir().join(format!(
+        "sidecar-placeholder-selection-{}",
+        uuid::Uuid::new_v4()
+    ));
+    std::fs::create_dir(&directory).expect("create fixture directory");
+    let placeholder = directory.join("anyharness-placeholder");
+    let real = directory.join("anyharness-real");
+    std::fs::write(
+        &placeholder,
+        b"#!/bin/sh\nprintf '%s\\n' 'AnyHarness sidecar is not available for target x86_64-apple-darwin.' >&2\nexit 1\n",
+    )
+    .expect("placeholder fixture");
+    std::fs::write(&real, [0xcf, 0xfa, 0xed, 0xfe, 0x07, 0, 0, 1]).expect("real fixture");
+
+    assert!(is_placeholder_sidecar(&placeholder));
+    assert!(!usable_sidecar(&placeholder));
+    assert!(!is_placeholder_sidecar(&real));
+    assert!(usable_sidecar(&real));
+
+    std::fs::remove_dir_all(directory).expect("cleanup fixture directory");
+}
+
+#[test]
 fn sidecar_launch_env_is_empty_outside_hosted_product() {
     assert!(default_anyharness_launch_env_for_mode(
         DesktopTelemetryMode::Disabled,

@@ -39,14 +39,14 @@ async def send_organization_invitation_email(
     payload = {
         "from": settings.resend_from_email,
         "to": [to_email],
-        "subject": f"Join {organization_name} on Proliferate",
+        "subject": f"Join {organization_name} on Proliferate X",
         "html": _organization_invitation_html(
             organization_name=organization_name,
             inviter_email=inviter_email,
             invite_url=invite_url,
         ),
         "text": (
-            f"{inviter_email} invited you to join {organization_name} on Proliferate.\n\n"
+            f"{inviter_email} invited you to join {organization_name} on Proliferate X.\n\n"
             f"Open this link to accept: {invite_url}\n"
         ),
     }
@@ -94,7 +94,7 @@ def _organization_invitation_html(
     return (
         "<!doctype html>"
         "<html><body>"
-        f"<p>{escaped_inviter} invited you to join {escaped_name} on Proliferate.</p>"
+        f"<p>{escaped_inviter} invited you to join {escaped_name} on Proliferate X.</p>"
         f'<p><a href="{escaped_url}">Accept invitation</a></p>'
         "<p>If you did not expect this invitation, you can ignore this email.</p>"
         "</body></html>"

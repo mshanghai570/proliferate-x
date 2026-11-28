@@ -1,0 +1,31 @@
+import type { SettingsExportInvalidReason } from "#product/lib/domain/preferences/settings-export";
+
+export const SETTINGS_EXPORT_COPY = {
+  sectionTitle: "Preferences file",
+  exportLabel: "Export preferences",
+  exportDescription: "Save portable appearance and session defaults to a JSON file. Keys and account data are never included.",
+  importLabel: "Import preferences",
+  importDescription: "Apply preferences from a previously exported file. Sign in again and re-enter provider keys after importing.",
+  exportAction: "Export",
+  importAction: "Import",
+  exporting: "Exporting…",
+  importing: "Importing…",
+  exported: "Preferences exported. No keys were included.",
+  imported: "Preferences imported. Keys are not included; sign in and re-enter provider keys.",
+  cancelled: "No file was changed.",
+  secretsNote: "Secrets, provider profiles, repositories, workspaces, and sessions are never exported or imported.",
+  errors: {
+    native_host_required: "Preferences files require the desktop app.",
+    dialog_failed: "Could not open the file dialog.",
+    read_failed: "Could not read that file.",
+    write_failed: "Could not write that file.",
+    invalid_utf8: "That file is not valid UTF-8 text.",
+    too_large: "That file is too large.",
+    invalid_json: "That file is not valid JSON.",
+    unsupported_schema: "That file is not a preferences export.",
+    unsupported_version: "That preferences export came from an unsupported version.",
+    invalid_shape: "That preferences export has an invalid structure.",
+    invalid_preferences: "That preferences export contains invalid preferences.",
+    invalid_chat_diff_preferences: "That preferences export contains invalid chat preferences.",
+  } satisfies Record<SettingsExportInvalidReason | "native_host_required" | "dialog_failed" | "read_failed" | "write_failed" | "invalid_utf8", string>,
+} as const;

@@ -948,7 +948,7 @@ class TestDesktopGitHubBrowserFlow:
         assert callback.status_code == 200
         assert "GitHub sign-in done" in callback.text
         assert "Redirecting to desktop app..." in callback.text
-        assert "Open Proliferate again" in callback.text
+        assert "Open Proliferate X again" in callback.text
         assert "proliferate://auth/callback?code=" in callback.text
         assert "state=desktop-github-state" in callback.text
 

@@ -38,7 +38,7 @@ export function webAuthErrorPresentation(code: string | null): WebAuthErrorPrese
     return {
       title: "No cloud account",
       description:
-        "Hosted web access is currently limited to beta users. You can still use Proliferate from the desktop app.",
+        "Hosted web access is currently limited to beta users. You can still use Proliferate X from the desktop app.",
       statusLabel: "Beta only",
       primaryAction: { kind: "open_desktop", label: "Open Desktop" },
       secondaryAction: { kind: "try_again", label: "Try another account" },

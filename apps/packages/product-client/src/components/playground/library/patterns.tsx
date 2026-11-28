@@ -256,7 +256,7 @@ function ToastHostDemo() {
         weight: "announcement",
         badge: "UPDATE",
         tone: "success",
-        title: "Proliferate 0.4.1 is ready",
+        title: "Proliferate X 0.4.1 is ready",
         description: "Restart takes about 5 seconds and reopens where you left off.",
         secondary: { label: "Later", onClick: noop },
         commit: { label: "Restart", onClick: noop },

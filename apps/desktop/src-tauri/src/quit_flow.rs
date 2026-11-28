@@ -66,16 +66,16 @@ fn show_quit_dialog<R: Runtime>(app_handle: &AppHandle<R>) {
     let state = app_handle.state::<QuitFlowState>();
     let count = state.running_agents.lock().map(|g| *g).unwrap_or(0);
     let body = match count {
-        0 => "Proliferate will close.".to_string(),
-        1 => "1 running agent will be paused until you reopen Proliferate.".to_string(),
-        n => format!("{n} running agents will be paused until you reopen Proliferate."),
+        0 => "Proliferate X will close.".to_string(),
+        1 => "1 running agent will be paused until you reopen Proliferate X.".to_string(),
+        n => format!("{n} running agents will be paused until you reopen Proliferate X."),
     };
 
     let app_handle_for_callback = app_handle.clone();
     app_handle
         .dialog()
         .message(body)
-        .title("Quit Proliferate?")
+        .title("Quit Proliferate X?")
         .kind(MessageDialogKind::Warning)
         .buttons(MessageDialogButtons::OkCancelCustom(
             "Quit".into(),

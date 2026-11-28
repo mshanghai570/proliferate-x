@@ -72,7 +72,7 @@ describe("crashRecoverySupportDestination", () => {
         "support@proliferate.com",
       ),
     ).toBe(
-      "mailto:support@proliferate.com?subject=Proliferate%20crash%20recovery",
+      "mailto:support@proliferate.com?subject=Proliferate%20X%20crash%20recovery",
     );
   });
 

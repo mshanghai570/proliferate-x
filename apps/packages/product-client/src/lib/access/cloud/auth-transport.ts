@@ -10,7 +10,7 @@
 // supplies explicitly.
 
 const CLOUD_UNAVAILABLE_MESSAGE =
-  "Could not reach the Proliferate cloud. Local workspaces still work; sign-in requires the control plane.";
+  "Could not reach the Proliferate X cloud. Local workspaces still work; sign-in requires the control plane.";
 
 export class AuthRequestError extends Error {
   status: number;

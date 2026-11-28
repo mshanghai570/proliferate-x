@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from "react";
+import { ProliferateXMark } from "#product/components/brand/ProliferateXMark";
+import { PRODUCT_DISPLAY_NAME } from "#product/copy/product/brand-copy";
 import { Checkbox } from "#product/primitives/Checkbox";
 import { Label } from "#product/primitives/Label";
 import { Select } from "#product/primitives/Select";
@@ -314,7 +316,10 @@ function FullSidebarPane() {
         className="flex max-h-[820px] shrink-0 flex-col overflow-y-auto rounded-xl border border-border bg-sidebar pb-4"
         style={{ width }}
       >
-        <ProductSidebarBrandRow label="Proliferate" />
+        <ProductSidebarBrandRow
+          icon={<ProliferateXMark className="icon-control" />}
+          label={PRODUCT_DISPLAY_NAME}
+        />
         <SidebarPinnedNavigation
           homeActive
           onGoHome={() => {}}

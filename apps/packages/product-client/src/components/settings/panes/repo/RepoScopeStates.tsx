@@ -48,7 +48,7 @@ export function RepoScopeEmptyState(callbacks: RepoScopeSelectionCallbacks) {
   const openFlow = useAddRepoFlowStore((state) => state.openFlow);
   // Cloud workspaces are culled from desktop (PRO-10, FR-2/FR-3): the desktop
   // add-repo flow only registers a local checkout, so the empty-state copy must
-  // not advertise a "runs in Proliferate Cloud" repo. Web keeps its cloud copy.
+  // not advertise a "runs in Proliferate X Cloud" repo. Web keeps its cloud copy.
   const host = useProductHost();
   const cloudReachable = host.surface === "web";
   return (
@@ -57,7 +57,7 @@ export function RepoScopeEmptyState(callbacks: RepoScopeSelectionCallbacks) {
       title="No repositories yet"
       description={
         cloudReachable
-          ? "Add a local checkout or a GitHub repo that runs in Proliferate Cloud."
+          ? "Add a local checkout or a GitHub repo that runs in Proliferate X Cloud."
           : "Add a local checkout to get started."
       }
       action={

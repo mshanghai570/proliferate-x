@@ -251,7 +251,7 @@ describe("the update flow, rendered", () => {
 
     expect(
       await screen.findByText(
-        "Your sessions finished, so Proliferate restarts in 4 seconds.",
+        "Your sessions finished, so Proliferate X restarts in 4 seconds.",
       ),
     ).toBeTruthy();
     // Supersedes rather than stacks: the ready announcement asks the same

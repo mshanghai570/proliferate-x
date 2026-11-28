@@ -203,7 +203,7 @@ async def test_google_only_user_is_rejected_from_product_surface(
     assert response.json() == {
         "detail": {
             "code": "github_link_required",
-            "message": "Connect GitHub before using Proliferate Cloud product surfaces.",
+            "message": "Connect GitHub before using Proliferate X Cloud product surfaces.",
         }
     }
 

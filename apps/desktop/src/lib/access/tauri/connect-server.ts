@@ -15,10 +15,10 @@ export type FetchServerMetaResult =
 
 /**
  * Probe `{url}/meta` (server/proliferate/server/meta.py) to confirm the
- * address is actually a Proliferate server before ever offering the
+ * address is actually a Proliferate X server before ever offering the
  * trust-confirmation step. A non-200 response, a network failure, or a body
  * that doesn't structurally match `MetaResponse` all read as "not a
- * Proliferate server" — never a thrown exception.
+ * Proliferate X server" — never a thrown exception.
  */
 const FETCH_SERVER_META_TIMEOUT_MS = 8_000;
 
@@ -45,18 +45,18 @@ export async function fetchServerMeta(url: string): Promise<FetchServerMetaResul
   }
 
   if (!response.ok) {
-    return { ok: false, error: "That address isn't a Proliferate server." };
+    return { ok: false, error: "That address isn't a Proliferate X server." };
   }
 
   let body: unknown;
   try {
     body = await response.json();
   } catch {
-    return { ok: false, error: "That address isn't a Proliferate server." };
+    return { ok: false, error: "That address isn't a Proliferate X server." };
   }
 
   if (!isServerMetaShape(body)) {
-    return { ok: false, error: "That address isn't a Proliferate server." };
+    return { ok: false, error: "That address isn't a Proliferate X server." };
   }
 
   return { ok: true, meta: body };

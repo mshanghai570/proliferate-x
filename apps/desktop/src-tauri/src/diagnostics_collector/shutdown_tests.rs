@@ -341,7 +341,7 @@ async fn failed_product_teardown_is_reattempted_rather_than_replayed() {
     cloud_worker::lifecycle::install_shutdown_test_child(&worker, worker_child).await;
     cloud_worker::lifecycle::inject_shutdown_test_stop_error(
         &worker,
-        "Timed out stopping Proliferate Worker".to_string(),
+        "Timed out stopping Proliferate X Worker".to_string(),
     )
     .await;
     let anyharness = sidecar::create_sidecar(49_904);

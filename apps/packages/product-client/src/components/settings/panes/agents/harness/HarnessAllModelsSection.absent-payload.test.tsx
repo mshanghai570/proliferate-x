@@ -169,7 +169,7 @@ describe("HarnessAllModelsSection — no payload, nothing in flight (round 3)", 
     render(<HarnessAllModelsSection harnessKind="claude" displayName="Claude" surface="local" />);
 
     expect(screen.getByText("Local models aren't available here")).toBeTruthy();
-    expect(screen.getByText("· The local runtime is part of the Proliferate desktop app."))
+    expect(screen.getByText("· The local runtime is part of the Proliferate X desktop app."))
       .toBeTruthy();
     // The lie this replaces: a connection promise nothing can ever keep.
     expect(screen.queryByText("Connecting to the local runtime")).toBeNull();

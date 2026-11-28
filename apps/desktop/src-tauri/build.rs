@@ -1,5 +1,6 @@
 use std::env;
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -11,7 +12,7 @@ use diagnostics_collector_packaging::{
 };
 #[path = "src/diagnostics_collector/packaging_contract.rs"]
 mod packaging_contract;
-use packaging_contract::should_stage_real_binaries;
+use packaging_contract::{is_placeholder_executable, should_stage_real_binaries};
 
 const EXTERNAL_BINARY_ENV_KEYS: [&str; 4] = [
     "ANYHARNESS_BIN",
@@ -52,7 +53,7 @@ fn main() {
             panic!("failed to stage AnyHarness sidecar binary: {err}");
         }
         if let Err(err) = stage_proliferate_worker_binary() {
-            panic!("failed to stage Proliferate Worker sidecar binary: {err}");
+            panic!("failed to stage Proliferate X Worker sidecar binary: {err}");
         }
         if let Err(err) = stage_proliferate_debug_binary() {
             panic!("failed to stage Proliferate debug helper binary: {err}");
@@ -199,7 +200,7 @@ fn stage_proliferate_worker_binary() -> Result<(), String> {
     if !is_supported_sidecar_target(&target) {
         write_placeholder_sidecar(&dest, &target)?;
         println!(
-            "cargo:warning=staged placeholder Proliferate Worker sidecar for unsupported target {target}; set PROLIFERATE_WORKER_BIN to override"
+            "cargo:warning=staged placeholder Proliferate X Worker sidecar for unsupported target {target}; set PROLIFERATE_WORKER_BIN to override"
         );
         return Ok(());
     }
@@ -208,7 +209,7 @@ fn stage_proliferate_worker_binary() -> Result<(), String> {
     copy_executable(&source, &dest)?;
 
     println!(
-        "cargo:warning=staged Proliferate Worker sidecar from {}",
+        "cargo:warning=staged Proliferate X Worker sidecar from {}",
         source.display()
     );
     println!("cargo:warning=worker resource path {}", dest.display());
@@ -263,7 +264,7 @@ fn resolve_anyharness_binary(
         Some(PathBuf::from("/opt/homebrew/bin/anyharness")),
     ];
     for candidate in path_candidates.into_iter().flatten() {
-        if candidate.is_file() {
+        if is_real_binary(&candidate) {
             return Ok(candidate);
         }
     }
@@ -320,7 +321,7 @@ fn resolve_proliferate_worker_binary(
         Some(PathBuf::from("/opt/homebrew/bin/proliferate-worker")),
     ];
     for candidate in path_candidates.into_iter().flatten() {
-        if candidate.is_file() {
+        if is_real_binary(&candidate) {
             return Ok(candidate);
         }
     }
@@ -508,7 +509,28 @@ fn find_named_binary(
         repo_root.join("target").join(profile).join(&bin_name),
     ]
     .into_iter()
-    .find(|p| p.is_file())
+    .find(|path| is_real_binary(path))
+}
+
+// A stale placeholder left by an earlier build must never win over a real
+// binary in a later candidate path; it would be copied into the bundle and
+// exit before the runtime becomes healthy.
+fn is_real_binary(path: &Path) -> bool {
+    if !path.is_file() {
+        return false;
+    }
+
+    let mut file = match fs::File::open(path) {
+        Ok(file) => file,
+        Err(_) => return true,
+    };
+    let mut prefix = [0_u8; 512];
+    let read = match file.read(&mut prefix) {
+        Ok(read) => read,
+        Err(_) => return true,
+    };
+
+    !is_placeholder_executable(&prefix[..read])
 }
 
 fn find_proliferate_debug_binary(

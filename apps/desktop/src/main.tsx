@@ -210,7 +210,7 @@ async function bootstrapApiConfigForStartup(): Promise<boolean> {
       recordRendererStartupEvent("api_config.failed");
       warnStartupFailure(
         "api_config",
-        "Failed to bootstrap Proliferate API config",
+        "Failed to bootstrap Proliferate X API config",
         error,
       );
       return true;

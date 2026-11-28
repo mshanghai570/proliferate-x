@@ -3,8 +3,8 @@ use std::collections::BTreeMap;
 use rusqlite::Row;
 
 use super::model::{UserMcpServer, MAX_MCP_SERVERS};
-use anyharness_contract::v1::mcp_servers::McpServerTransport;
 use crate::persistence::Db;
+use anyharness_contract::v1::mcp_servers::McpServerTransport;
 
 pub(super) struct McpServerStore(pub Db);
 
@@ -98,11 +98,7 @@ impl McpServerStore {
         })
     }
 
-    pub fn set_repository_override(
-        &self,
-        id: &str,
-        overrides_json: &str,
-    ) -> anyhow::Result<()> {
+    pub fn set_repository_override(&self, id: &str, overrides_json: &str) -> anyhow::Result<()> {
         self.0.with_conn(|conn| {
             let changed = conn.execute(
                 "UPDATE user_mcp_servers SET repository_overrides_json = ?2,
@@ -137,17 +133,15 @@ fn map_row(row: &Row<'_>) -> rusqlite::Result<UserMcpServer> {
         if trimmed.is_empty() {
             return Ok(Vec::new());
         }
-        serde_json::from_str(trimmed)
-            .map_err(|error| invalid_state(what, error))
+        serde_json::from_str(trimmed).map_err(|error| invalid_state(what, error))
     };
-    let decode_overrides =
-        |value: &str| -> rusqlite::Result<BTreeMap<String, bool>> {
-            let trimmed = value.trim();
-            if trimmed.is_empty() {
-                return Ok(BTreeMap::new());
-            }
-            serde_json::from_str(trimmed).map_err(|error| invalid_state("Repository overrides", error))
-        };
+    let decode_overrides = |value: &str| -> rusqlite::Result<BTreeMap<String, bool>> {
+        let trimmed = value.trim();
+        if trimmed.is_empty() {
+            return Ok(BTreeMap::new());
+        }
+        serde_json::from_str(trimmed).map_err(|error| invalid_state("Repository overrides", error))
+    };
     // Corruption fails the read rather than silently dropping durable
     // selections.
     let stdio_args = decode_string_list(&args_json, "Command arguments")?;

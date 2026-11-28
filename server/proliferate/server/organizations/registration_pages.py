@@ -40,7 +40,7 @@ def render_register_form(
 ) -> str:
     error_html = f'<p class="error">{html.escape(error)}</p>\n' if error else ""
     body = (
-        "<h1>Join this Proliferate instance</h1>\n"
+        "<h1>Join this Proliferate X instance</h1>\n"
         '<p class="sub">Create your account with the invitation an admin '
         "shared with you.</p>\n"
         f"{error_html}"
@@ -59,7 +59,7 @@ def render_register_form(
         '<button type="submit">Create account</button>\n'
         "</form>"
     )
-    return render_page("Join Proliferate", body)
+    return render_page("Join Proliferate X", body)
 
 
 def render_register_success(*, email: str, organization_name: str) -> str:
@@ -67,10 +67,10 @@ def render_register_success(*, email: str, organization_name: str) -> str:
         "<h1>You are all set</h1>\n"
         f'<p class="sub"><strong>{html.escape(email)}</strong> joined '
         f"<strong>{html.escape(organization_name)}</strong>.</p>\n"
-        "<p>Open the Proliferate desktop app and sign in with your email and "
+        "<p>Open the Proliferate X desktop app and sign in with your email and "
         "password.</p>"
     )
-    return render_page("Proliferate registration complete", body)
+    return render_page("Proliferate X registration complete", body)
 
 
 def render_register_not_found() -> str:

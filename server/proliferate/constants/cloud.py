@@ -216,7 +216,7 @@ SUPPORTED_GIT_PROVIDER: str = "github"
 
 
 # ---------------------------------------------------------------------------
-# Cloud compute targets and Proliferate Worker lifecycle
+# Cloud compute targets and Proliferate X Worker lifecycle
 # ---------------------------------------------------------------------------
 
 

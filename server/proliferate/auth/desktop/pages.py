@@ -41,17 +41,17 @@ def make_desktop_handoff_page(
     message = (
         "Redirecting to desktop app..."
         if launch_deep_link
-        else f"Your {label} session is verified. Return to Proliferate and it will unlock shortly."
+        else f"Your {label} session is verified. Return to Proliferate X and it will unlock shortly."
     )
     fallback_message = (
-        "If Proliferate did not open automatically, use the button below or return to the app. "
-        "Proliferate can still finish the sign-in from this browser callback."
+        "If Proliferate X did not open automatically, use the button below or return to the app. "
+        "Proliferate X can still finish the sign-in from this browser callback."
     )
     detail = (
         None
         if launch_deep_link
         else (
-            "Native deep-link launch is disabled in this environment, so Proliferate will "
+            "Native deep-link launch is disabled in this environment, so Proliferate X will "
             "finish the sign-in from its recovery polling instead."
         )
     )
@@ -62,11 +62,11 @@ def make_desktop_handoff_page(
             message=message,
             tone="success",
             detail=detail,
-            action_label="Open Proliferate again" if launch_deep_link else None,
+            action_label="Open Proliferate X again" if launch_deep_link else None,
             action_href=deep_link_url if launch_deep_link else None,
             action_visible=not launch_deep_link,
             action_hint=(
-                "Keep this tab open if you want Proliferate's recovery polling to finish the sign-in instead."
+                "Keep this tab open if you want Proliferate X's recovery polling to finish the sign-in instead."
                 if launch_deep_link
                 else None
             ),
@@ -86,7 +86,7 @@ def make_desktop_provider_error_page(
 ) -> HTMLResponse:
     label = _PROVIDER_LABELS[provider]
     title = f"{label} sign-in failed"
-    fallback_message = "If Proliferate did not open automatically, use the button below."
+    fallback_message = "If Proliferate X did not open automatically, use the button below."
     detail = (
         f"The provider returned: {error}"
         if _SAFE_ERROR_CODE.fullmatch(error)
@@ -96,10 +96,10 @@ def make_desktop_provider_error_page(
         render_redirect_callback_page(
             title=title,
             status_label="Desktop sign-in",
-            message="Return to Proliferate and try signing in again.",
+            message="Return to Proliferate X and try signing in again.",
             tone="error",
             detail=detail,
-            action_label="Open Proliferate",
+            action_label="Open Proliferate X",
             action_href=deep_link_url,
             action_visible=not launch_deep_link,
             launch_url=deep_link_url if launch_deep_link else None,

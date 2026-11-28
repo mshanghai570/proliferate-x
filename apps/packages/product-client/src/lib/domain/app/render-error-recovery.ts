@@ -179,7 +179,7 @@ export function formatRenderErrorDetails(
   reportStatus: RenderErrorReportStatus,
 ): string {
   return [
-    "Proliferate crash recovery details",
+    "Proliferate X crash recovery details",
     `Error message: ${details.message}`,
     "Component stack:",
     details.componentStack,

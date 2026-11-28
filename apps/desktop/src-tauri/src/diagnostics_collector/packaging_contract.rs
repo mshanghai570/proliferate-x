@@ -72,7 +72,7 @@ mod tests {
             b"#!/bin/sh\nprintf 'AnyHarness sidecar is not available'\nexit 1\n"
         ));
         assert!(is_placeholder_executable(
-            b"#!/bin/sh\nprintf 'Proliferate diagnostics collector placeholder'\nexit 1\n"
+            b"#!/bin/sh\nprintf 'Proliferate X diagnostics collector placeholder'\nexit 1\n"
         ));
         assert!(is_placeholder_executable(b"unsupported target placeholder"));
         assert!(!is_placeholder_executable(&[

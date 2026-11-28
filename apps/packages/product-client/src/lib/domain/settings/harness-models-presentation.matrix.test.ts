@@ -141,7 +141,7 @@ describe("the Models section over its whole input space", () => {
     const bad: string[] = [];
     for (const cell of ALL) {
       const r = resolveAllModelsPresentation(cell);
-      if (r.detail !== "Proliferate Cloud didn't respond.") continue;
+      if (r.detail !== "Proliferate X Cloud didn't respond.") continue;
       // The line describes the query that produced it: the sandbox read is
       // consulted first, so it owns the claim whenever it is the one that
       // failed.

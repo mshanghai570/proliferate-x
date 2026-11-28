@@ -5,7 +5,7 @@
 export const NATIVE_BRIDGE_COPY = {
   title: (displayName: string) => `${displayName} is using your own login`,
   body: (displayName: string) =>
-    `Agents now pick an auth method in Proliferate. Your existing ${displayName} `
+    `Agents now pick an auth method in Proliferate X. Your existing ${displayName} `
     + "login keeps working — choosing a method below is optional.",
   dismiss: "Dismiss",
 } as const;

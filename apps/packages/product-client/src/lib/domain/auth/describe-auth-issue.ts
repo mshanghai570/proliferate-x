@@ -13,7 +13,7 @@ export function describeAuthIssue(issue: ProductAuthIssue): string {
     case "access_denied":
       return issue.code === "web_beta_email_missing" ||
         issue.code === "web_beta_email_not_allowed"
-        ? "Hosted web access is currently limited to beta users. You can still use Proliferate from the desktop app."
+        ? "Hosted web access is currently limited to beta users. You can still use Proliferate X from the desktop app."
         : "This account isn't allowed to sign in here.";
     case "callback_failed":
       switch (issue.reason) {

@@ -15,6 +15,7 @@ import {
 } from "#product/lib/domain/updates/download-stall";
 import { RESTART_COUNTDOWN_MS } from "#product/hooks/access/tauri/use-update-restart-watcher";
 import { useTickingSeconds } from "#product/hooks/activity/derived/use-ticking-seconds";
+import { PRODUCT_DISPLAY_NAME } from "#product/copy/product/brand-copy";
 
 export const UPDATE_TOAST_ID = "app-update";
 // The "you're up to date" receipt is a transient answer to a question the user
@@ -100,7 +101,7 @@ export function UpdateToastPresenter() {
       weight: "announcement",
       title: "You're up to date",
       description: currentVersion
-        ? `Proliferate ${currentVersion} is the latest — checked just now.`
+        ? `${PRODUCT_DISPLAY_NAME} ${currentVersion} is the latest — checked just now.`
         : "You're on the latest version — checked just now.",
       // No badge: a receipt for a question the user just asked needs no
       // domain eyebrow, and 4s is a glance.
@@ -144,10 +145,10 @@ export function UpdateToastPresenter() {
       description: (
         <>
           <span aria-hidden="true">
-            {`Your sessions finished, so Proliferate restarts in ${seconds} second${seconds === 1 ? "" : "s"}.`}
+            {`Your sessions finished, so ${PRODUCT_DISPLAY_NAME} restarts in ${seconds} second${seconds === 1 ? "" : "s"}.`}
           </span>
           <span className="sr-only">
-            Your sessions finished, so Proliferate restarts in a few seconds.
+            Your sessions finished, so {PRODUCT_DISPLAY_NAME} restarts in a few seconds.
             Choose Restart now, or Not now to cancel.
           </span>
         </>
@@ -253,7 +254,7 @@ export function UpdateToastPresenter() {
         badge: UPDATE_BADGE,
         title: releaseTitle ?? "Update available",
         onDismiss,
-        description: `Proliferate${versionLabel} is ready to download. Automatic updates are off.`,
+        description: `${PRODUCT_DISPLAY_NAME}${versionLabel} is ready to download. Automatic updates are off.`,
         link: {
           label: "What's new",
           onClick: () => void openExternal(RELEASE_NOTICE_CHANGELOG_URL),
@@ -288,7 +289,7 @@ export function UpdateToastPresenter() {
       weight: "announcement",
       badge: UPDATE_BADGE,
       tone: "success",
-      title: releaseTitle ?? `Proliferate${versionLabel} is ready`,
+      title: releaseTitle ?? `${PRODUCT_DISPLAY_NAME}${versionLabel} is ready`,
       onDismiss,
       description: "Restart takes about 5 seconds and reopens where you left off.",
       link: {

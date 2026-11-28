@@ -138,7 +138,7 @@ describe("useSeatMintWorkflow", () => {
     // "Re-run the sign-in" burns another Claude.ai mint into the same 403.
     const error = await mintThatFailsUpload(
       new ProliferateClientError(
-        "Connect GitHub before using Proliferate Cloud product surfaces.",
+        "Connect GitHub before using Proliferate X Cloud product surfaces.",
         403,
         "github_link_required",
       ),

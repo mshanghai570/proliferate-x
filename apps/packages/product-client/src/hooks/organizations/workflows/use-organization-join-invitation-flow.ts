@@ -172,7 +172,7 @@ export function useOrganizationJoinInvitationFlow(): UseOrganizationJoinInvitati
     }
     serverSwitchStartedRef.current = true;
     setStatusMessage(
-      "This invitation is hosted on a different Proliferate server. Confirm the connection to continue.",
+      "This invitation is hosted on a different Proliferate X server. Confirm the connection to continue.",
     );
     void connectServer.openForUrl(transientJoinServerOrigin);
   }, [connectServer, requiresServerSwitch, transientJoinOrganizationId, transientJoinServerOrigin]);

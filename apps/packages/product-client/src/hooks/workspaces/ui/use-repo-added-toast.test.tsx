@@ -67,7 +67,7 @@ describe("useRepoAddedToast", () => {
       source: "cloud",
     });
 
-    expect(input.description).toBe("Proliferate Cloud");
+    expect(input.description).toBe("Proliferate X Cloud");
   });
 
   it("preselects the new repository on the home launcher and dismisses itself", () => {

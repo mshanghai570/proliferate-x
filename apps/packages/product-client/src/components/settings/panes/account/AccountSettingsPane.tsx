@@ -78,7 +78,7 @@ export function AccountSettingsPane({
   providersTitle = "Sign-in methods",
   providersDescription,
   connectedServicesTitle = "Connected services",
-  connectedServicesDescription = "Authorize services Proliferate uses inside managed cloud sandboxes.",
+  connectedServicesDescription = "Authorize services Proliferate X uses inside managed cloud sandboxes.",
   connectedServices = [],
   passwordCredential,
   error,

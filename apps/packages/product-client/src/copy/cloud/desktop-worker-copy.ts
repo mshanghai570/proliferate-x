@@ -1,5 +1,5 @@
 const WORKER_CREDENTIALS_LOCKED_DETAIL =
-  "Cannot replace worker credentials while a Proliferate Worker is still running.";
+  "Cannot replace worker credentials while a Proliferate X Worker is still running.";
 
 export type DesktopWorkerStartupFailureKind =
   | "credentials_locked"
@@ -23,8 +23,8 @@ export function desktopWorkerStartupFailureNotice(
     kind: credentialsLocked ? "credentials_locked" : "startup_failed",
     headline: "Integrations unavailable",
     consequence: credentialsLocked
-      ? "An earlier Proliferate Worker is still running. Quit other Proliferate apps; if none are open, restart your computer, then retry."
-      : "Proliferate will keep trying in the background. Retry now, or dismiss this notice.",
+      ? "An earlier Proliferate X Worker is still running. Quit other Proliferate X apps; if none are open, restart your computer, then retry."
+      : "Proliferate X will keep trying in the background. Retry now, or dismiss this notice.",
     cause,
   };
 }

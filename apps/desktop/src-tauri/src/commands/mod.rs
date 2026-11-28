@@ -1,3 +1,4 @@
+pub mod ai_providers;
 pub mod anonymous_telemetry;
 pub mod cloud_worker;
 pub mod config;
@@ -9,6 +10,7 @@ pub mod google_workspace_mcp;
 pub mod keychain;
 pub mod process;
 pub mod runtime;
+pub mod settings_export;
 pub mod shell;
 pub mod support;
 pub mod support_snapshot;

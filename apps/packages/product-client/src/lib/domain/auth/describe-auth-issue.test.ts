@@ -13,7 +13,7 @@ describe("describeAuthIssue", () => {
     expect(
       describeAuthIssue({ kind: "access_denied", code: "web_beta_email_not_allowed" }),
     ).toBe(
-      "Hosted web access is currently limited to beta users. You can still use Proliferate from the desktop app.",
+      "Hosted web access is currently limited to beta users. You can still use Proliferate X from the desktop app.",
     );
   });
 

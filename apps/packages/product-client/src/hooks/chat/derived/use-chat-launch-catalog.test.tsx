@@ -16,7 +16,14 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("#product/hooks/agents/derived/use-agent-catalog", () => ({
   useAgentCatalog: () => ({
-    readyAgentKinds: mocks.readyAgentKinds, isLoading: false, isError: false, error: null,
+    readyAgentKinds: mocks.readyAgentKinds,
+    agentsByKind: new Map([
+      ["claude", { displayName: "Claude Code" }],
+      ["codex", { displayName: "Codex" }],
+    ]),
+    isLoading: false,
+    isError: false,
+    error: null,
   }),
 }));
 vi.mock("#product/hooks/access/anyharness/agents/use-workspace-agent-launch-options", () => ({

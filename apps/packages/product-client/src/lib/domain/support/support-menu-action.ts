@@ -53,7 +53,7 @@ export function crashRecoverySupportDestination(
 ): string | null {
   if (action.kind === "operator") return action.url;
   if (action.kind === "vendor") {
-    return `mailto:${vendorEmail}?subject=Proliferate%20crash%20recovery`;
+    return `mailto:${vendorEmail}?subject=Proliferate%20X%20crash%20recovery`;
   }
   return null;
 }

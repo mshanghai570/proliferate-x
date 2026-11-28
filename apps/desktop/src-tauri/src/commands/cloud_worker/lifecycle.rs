@@ -46,9 +46,9 @@ impl WorkerStartFailure {
 
 impl From<String> for WorkerStartFailure {
     fn from(message: String) -> Self {
-        let kind = if message.starts_with("Proliferate Worker binary was not found") {
+        let kind = if message.starts_with("Proliferate X Worker binary was not found") {
             WorkerStartFailureKind::BinaryMissing
-        } else if message.starts_with("Proliferate Worker exited during startup") {
+        } else if message.starts_with("Proliferate X Worker exited during startup") {
             WorkerStartFailureKind::EarlyExit
         } else if message.starts_with("Failed to inspect") {
             WorkerStartFailureKind::InspectionFailed
@@ -283,17 +283,17 @@ async fn stop_process(lifecycle: &mut CloudWorkerLifecycle) -> Result<bool, Stri
             process
                 .child
                 .start_kill()
-                .map_err(|error| format!("Failed to stop Proliferate Worker: {error}"))?;
+                .map_err(|error| format!("Failed to stop Proliferate X Worker: {error}"))?;
             timeout_at(deadline, process.child.wait())
                 .await
-                .map_err(|_| "Timed out stopping Proliferate Worker".to_string())?
+                .map_err(|_| "Timed out stopping Proliferate X Worker".to_string())?
                 .map(|status| {
                     (
                         status,
                         crate::diagnostics_collector::child_bridge::reap::ChildReapKind::Forced,
                     )
                 })
-                .map_err(|error| format!("Failed to reap Proliferate Worker: {error}"))
+                .map_err(|error| format!("Failed to reap Proliferate X Worker: {error}"))
         }
         // Do not fall through to `kill` after an ambiguous inspection error.
         // On Unix, `ECHILD` can mean another reaper collected this child while
@@ -304,7 +304,7 @@ async fn stop_process(lifecycle: &mut CloudWorkerLifecycle) -> Result<bool, Stri
         // exit, while an invalid-handle error cannot verify shutdown; retain
         // either way.
         Err(error) => Err(format!(
-            "Failed to inspect Proliferate Worker shutdown: {error}"
+            "Failed to inspect Proliferate X Worker shutdown: {error}"
         )),
     };
     match stop_result {
@@ -361,7 +361,7 @@ pub(super) fn worker_startup_failure_message(
 ) -> String {
     let scrubbed_log_path = crate::diagnostics::scrub_diagnostic_text(&log_path.to_string_lossy());
     let mut message = format!(
-        "Proliferate Worker exited during startup with {status}. See {scrubbed_log_path} for output."
+        "Proliferate X Worker exited during startup with {status}. See {scrubbed_log_path} for output."
     );
     if !log_tail.is_empty() {
         message.push_str("\n\nLast worker log lines:\n");

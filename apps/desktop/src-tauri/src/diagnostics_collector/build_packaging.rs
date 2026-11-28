@@ -184,7 +184,7 @@ pub(super) fn write_collector_placeholder(dest: &Path, target: &str) -> Result<(
     }
 
     let script = format!(
-        "#!/bin/sh\nprintf '%s\\n' 'Proliferate diagnostics collector placeholder is not available for target {target}.' >&2\nexit 1\n"
+        "#!/bin/sh\nprintf '%s\\n' 'Proliferate X diagnostics collector placeholder is not available for target {target}.' >&2\nexit 1\n"
     );
     fs::write(dest, script).map_err(|e| e.to_string())?;
     mark_executable(dest)

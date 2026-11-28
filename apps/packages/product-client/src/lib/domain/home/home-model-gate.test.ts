@@ -323,7 +323,7 @@ describe("home model gate presentation", () => {
       });
     expect(resolveHomeModelGateNotice({ kind: "blocked", reason: "target_unobserved" }))
       .toEqual({
-        text: "Proliferate Cloud hasn't reported launch options yet.",
+        text: "Proliferate X Cloud hasn't reported launch options yet.",
         actionLabel: "Check again",
         action: "check_target_again",
       });

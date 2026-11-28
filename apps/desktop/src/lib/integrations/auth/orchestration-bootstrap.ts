@@ -87,7 +87,7 @@ export async function bootstrapAuth(deps: AuthOrchestrationDeps): Promise<void> 
   if (pending && isPendingDesktopAuthExpired(pending)) {
     await clearPendingGitHubAuth(
       pending.state,
-      new Error("GitHub sign-in expired. Start again from Proliferate."),
+      new Error("GitHub sign-in expired. Start again from Proliferate X."),
     );
   }
 

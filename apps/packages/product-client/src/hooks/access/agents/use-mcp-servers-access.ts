@@ -6,11 +6,13 @@ import {
 } from "@anyharness/sdk-react";
 import type {
   CreateMcpServerRequest,
+  McpServerProbeResult,
   SetMcpServerEnabledRequest,
 } from "@anyharness/sdk";
 import {
   createMcpServer,
   listMcpServers,
+  probeMcpServer,
   removeMcpServer,
   setMcpServerEnabled,
 } from "#product/lib/access/anyharness/mcp-servers";
@@ -49,6 +51,10 @@ export function useMcpServersAccess() {
     onSettled: () => client.invalidateQueries({ queryKey }),
     retry: false,
   });
+  const probe = useMutation<McpServerProbeResult, Error, string>({
+    mutationFn: (id) => probeMcpServer(connection(), id),
+    retry: false,
+  });
 
-  return { query, mutation, available };
+  return { query, mutation, probe, available };
 }

@@ -12,7 +12,7 @@ export interface SupportAvailability {
 }
 
 /**
- * Support reports always require a real Proliferate Cloud session to upload,
+ * Support reports always require a real Proliferate X Cloud session to upload,
  * regardless of whether the app itself requires auth (dev builds run
  * `anonymous`). Gating the modal open on this makes the confusing
  * submit-then-"sign in, report queued" path unreachable: we never open the
@@ -29,6 +29,6 @@ export function useSupportAvailability(): SupportAvailability {
   }
   return {
     canSubmit: false,
-    disabledReason: "Sign in to Proliferate Cloud to send feedback.",
+    disabledReason: "Sign in to Proliferate X Cloud to send feedback.",
   };
 }

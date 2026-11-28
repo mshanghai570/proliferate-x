@@ -1,6 +1,6 @@
 /**
  * VSCode-compatible theme import. Parses theme JSON (the `colors` object
- * shape) and projects it onto Proliferate's semantic token vocabulary as a
+ * shape) and projects it onto Proliferate X's semantic token vocabulary as a
  * runtime override set. The projection is deliberately partial: only the
  * shell colors a theme can carry coherently are mapped, and unset roles keep
  * the mono palette. Syntax token colors (`tokenColors`) are out of scope for

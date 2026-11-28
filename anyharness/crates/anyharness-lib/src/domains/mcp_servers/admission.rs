@@ -1,9 +1,9 @@
 use std::collections::BTreeMap;
 
-use anyhow::{bail, Context};
 use anyharness_contract::v1::mcp_servers::{
     McpServerConfig, McpServerCredential, McpServerTransport,
 };
+use anyhow::{bail, Context};
 
 const MAX_SERVER_NAME_BYTES: usize = 100;
 const MAX_DESCRIPTION_BYTES: usize = 512;
@@ -92,9 +92,7 @@ pub fn admit_create(
 ) -> anyhow::Result<AdmittedMcpServer> {
     let server_name = checked_string(server_name, MAX_SERVER_NAME_BYTES, "Server name", false)?;
     let description = description
-        .map(|description| {
-            checked_string(description, MAX_DESCRIPTION_BYTES, "Description", false)
-        })
+        .map(|description| checked_string(description, MAX_DESCRIPTION_BYTES, "Description", false))
         .transpose()?;
     let admitted = match config {
         McpServerConfig::Stdio { command, args, env } => {
@@ -194,14 +192,12 @@ mod tests {
             admit_create("tool\u{1}", None, &stdio_config()).is_err(),
             "control characters enforced"
         );
-        assert!(
-            admit_create(
-                &"x".repeat(MAX_SERVER_NAME_BYTES + 1),
-                None,
-                &stdio_config()
-            )
-            .is_err()
-        );
+        assert!(admit_create(
+            &"x".repeat(MAX_SERVER_NAME_BYTES + 1),
+            None,
+            &stdio_config()
+        )
+        .is_err());
         assert!(admit_create("tool", None, &stdio_config()).is_ok());
     }
 
@@ -215,7 +211,9 @@ mod tests {
         assert!(admit_create("tool", None, &at_limit).is_ok());
         let too_many = McpServerConfig::Stdio {
             command: "cmd".to_string(),
-            args: (0..MAX_ARGS + 1).map(|argument| argument.to_string()).collect(),
+            args: (0..MAX_ARGS + 1)
+                .map(|argument| argument.to_string())
+                .collect(),
             env: Vec::new(),
         };
         assert!(admit_create("tool", None, &too_many).is_err());

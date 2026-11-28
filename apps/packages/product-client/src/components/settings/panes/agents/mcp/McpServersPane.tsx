@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { resolveRuntimeCacheScopeKey, useAnyHarnessRuntimeContext, useRepoRootsQuery } from "@anyharness/sdk-react";
-import type { CreateMcpServerRequest, McpServerCredential, McpServerSummary } from "@anyharness/sdk";
+import type {
+  CreateMcpServerRequest,
+  McpServerCredential,
+  McpServerProbeResult,
+  McpServerSummary,
+} from "@anyharness/sdk";
 import { Button } from "#product/primitives/Button";
 import { Input } from "#product/primitives/Input";
 import { Select } from "#product/primitives/Select";
@@ -12,6 +17,25 @@ import { useAgentSurfaceStore } from "#product/stores/ui/agent-surface-store";
 import { MCP_SERVERS_COPY as copy } from "#product/copy/settings/agents/mcp-servers-copy";
 
 type CredentialDraft = { name: string; value: string };
+
+type ProbeState = {
+  pending?: boolean;
+  result?: McpServerProbeResult;
+  error?: string;
+};
+
+function probeMessage(state: ProbeState | undefined): { text: string; error: boolean } | null {
+  if (state?.error) return { text: state.error, error: true };
+  if (!state?.result) return null;
+  if (!state.result.ok) return { text: copy.testFailure, error: true };
+  if (state.result.toolCount === null || state.result.toolCount === undefined) {
+    return { text: copy.testSuccess, error: false };
+  }
+  return {
+    text: copy.testSuccessWithTools.replace("{count}", String(state.result.toolCount)),
+    error: false,
+  };
+}
 
 function emptyCredential(): CredentialDraft {
   return { name: "", value: "" };
@@ -60,6 +84,7 @@ function McpServerControls() {
   const [env, setEnv] = useState<CredentialDraft[]>([emptyCredential()]);
   const [headers, setHeaders] = useState<CredentialDraft[]>([emptyCredential()]);
   const [removeId, setRemoveId] = useState<string | null>(null);
+  const [probeState, setProbeState] = useState<Record<string, ProbeState>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const busy = access.mutation.isPending;
   const servers = access.query.data?.servers ?? [];
@@ -102,6 +127,18 @@ function McpServerControls() {
       ? { repoRootId: repositoryId, enabled }
       : enabled ?? false;
     access.mutation.mutate({ kind: "enable", id: server.id, request });
+  }
+
+  function testConnection(server: McpServerSummary) {
+    setProbeState((current) => ({ ...current, [server.id]: { pending: true } }));
+    void access.probe.mutateAsync(server.id).then((result) => {
+      setProbeState((current) => ({ ...current, [server.id]: { result } }));
+    }).catch((error: unknown) => {
+      setProbeState((current) => ({
+        ...current,
+        [server.id]: { error: isDataKeyError(error) ? copy.unavailableKey : copy.testError },
+      }));
+    });
   }
 
   function renderCredentialRows(
@@ -228,6 +265,8 @@ function McpServerControls() {
           const enabled = repositoryId
             ? override ?? server.userEnabled ?? false
             : server.userEnabled ?? false;
+          const currentProbe = probeState[server.id];
+          const probeText = probeMessage(currentProbe);
           return (
             <li key={server.id} className="space-y-2 py-3">
               <div className="flex flex-wrap items-center gap-3">
@@ -249,10 +288,25 @@ function McpServerControls() {
                     {copy.useDefault}
                   </Button>
                 ) : null}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy || !access.available || currentProbe?.pending}
+                  aria-label={`${copy.testConnection} ${server.serverName}`}
+                  onClick={() => testConnection(server)}
+                >
+                  {currentProbe?.pending ? copy.testing : copy.testConnection}
+                </Button>
                 <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setRemoveId(server.id)}>
                   {copy.remove}
                 </Button>
               </div>
+              {probeText ? (
+                <p role={probeText.error ? "alert" : "status"} className={`text-ui-sm ${probeText.error ? "text-destructive" : "text-muted-foreground"}`}>
+                  {probeText.text}
+                </p>
+              ) : null}
               {removeId === server.id ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-ui-sm">{copy.deleteQuestion}</p>

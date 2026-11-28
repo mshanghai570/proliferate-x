@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
-use anyhow::{bail, Context};
 use anyharness_contract::v1::mcp_servers::McpServerCredential;
+use anyhow::{bail, Context};
 use serde::{Deserialize, Serialize};
 
 use super::admission::AdmittedMcpServer;
@@ -308,9 +308,7 @@ mod tests {
             config.server_name = "reopen-safe".to_string();
             config.stdio_args = vec!["/workspace".to_string()];
             created_id = manager.create(&config).unwrap().id;
-            manager
-                .set_enabled(&created_id, None, Some(true))
-                .unwrap();
+            manager.set_enabled(&created_id, None, Some(true)).unwrap();
             manager
                 .set_enabled(&created_id, Some("repo-1"), Some(false))
                 .unwrap();
@@ -325,10 +323,7 @@ mod tests {
             assert_eq!(reopened[0].server_name, "reopen-safe");
             assert_eq!(reopened[0].stdio_args, vec!["/workspace".to_string()]);
             assert_eq!(reopened[0].enabled_user_default, Some(true));
-            assert_eq!(
-                reopened[0].repository_overrides.get("repo-1"),
-                Some(&false)
-            );
+            assert_eq!(reopened[0].repository_overrides.get("repo-1"), Some(&false));
             assert!(reopened[0].env_sealed.as_deref().unwrap().contains("v1:"));
             assert!(!format!("{reopened:?}").contains("top-secret"));
         }
@@ -337,7 +332,8 @@ mod tests {
     #[test]
     fn selection_precedence_defaults_overrides_and_reset() {
         let cipher = SessionDataCipher::from_env_value(TEST_KEY).unwrap();
-        let manager = UserMcpServerManager::new(Db::open_in_memory().unwrap(), Some(cipher.clone()));
+        let manager =
+            UserMcpServerManager::new(Db::open_in_memory().unwrap(), Some(cipher.clone()));
         let created = manager.create(&stdio_config()).unwrap();
         assert!(!created.is_selected_for("repo-1"));
 
@@ -345,9 +341,14 @@ mod tests {
             .set_enabled(&created.id, Some("repo-1"), Some(true))
             .unwrap();
         assert_eq!(set_default.repository_overrides.get("repo-1"), Some(&true));
-        assert!(!set_default.is_selected_for("repo-2"), "other repos inherit off");
+        assert!(
+            !set_default.is_selected_for("repo-2"),
+            "other repos inherit off"
+        );
 
-        let reset = manager.set_enabled(&created.id, Some("repo-1"), None).unwrap();
+        let reset = manager
+            .set_enabled(&created.id, Some("repo-1"), None)
+            .unwrap();
         assert!(!reset.repository_overrides.contains_key("repo-1"));
 
         let enabled = manager.set_enabled(&created.id, None, Some(true)).unwrap();
@@ -362,7 +363,8 @@ mod tests {
     #[test]
     fn capacity_is_32_and_delete_releases_a_slot() {
         let cipher = SessionDataCipher::from_env_value(TEST_KEY).unwrap();
-        let manager = UserMcpServerManager::new(Db::open_in_memory().unwrap(), Some(cipher.clone()));
+        let manager =
+            UserMcpServerManager::new(Db::open_in_memory().unwrap(), Some(cipher.clone()));
         for index in 0..crate::domains::mcp_servers::model::MAX_MCP_SERVERS {
             let mut config = stdio_config();
             config.server_name = format!("tool-{index}");

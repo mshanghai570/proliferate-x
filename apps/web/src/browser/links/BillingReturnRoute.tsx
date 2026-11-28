@@ -69,10 +69,10 @@ export function BillingReturnRoute() {
         gap: "0.75rem",
       }}
     >
-      <p>If Proliferate didn't open, retry the handoff or continue in your browser.</p>
+      <p>If Proliferate X didn't open, retry the handoff or continue in your browser.</p>
       {/* The host route owns no product UI; the retry is a plain anchor to the
           same Desktop deep link (equivalent to re-triggering the handoff). */}
-      <a href={deepLink}>Open Proliferate</a>
+      <a href={deepLink}>Open Proliferate X</a>
       <a href={browserFallback}>Open billing in browser</a>
     </div>
   );

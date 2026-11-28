@@ -1,6 +1,6 @@
 use axum::{
-    Router,
     routing::{get, patch, post, put},
+    Router,
 };
 
 use crate::api::http::sessions_pending;

@@ -327,7 +327,7 @@ describe("HomeNextScreen model gate", () => {
     [{ kind: "blocked", reason: "transport_error" }, "Models couldn't be loaded.", "Retry"],
     [
       { kind: "blocked", reason: "target_unobserved" },
-      "Proliferate Cloud hasn't reported launch options yet.",
+      "Proliferate X Cloud hasn't reported launch options yet.",
       "Check again",
     ],
   ] as const)("renders %j with an enabled cure and no setup CTA", (modelGate, notice, action) => {

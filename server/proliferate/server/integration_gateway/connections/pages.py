@@ -36,7 +36,7 @@ def make_integration_oauth_callback_page(
     message = (
         "Redirecting to desktop app..."
         if ok
-        else "Return to Proliferate and try connecting this integration again."
+        else "Return to Proliferate X and try connecting this integration again."
     )
     detail = (
         None
@@ -46,7 +46,7 @@ def make_integration_oauth_callback_page(
             "the latest connection state."
         )
     )
-    fallback_message = "If Proliferate did not open automatically, use the button below."
+    fallback_message = "If Proliferate X did not open automatically, use the button below."
     return HTMLResponse(
         render_redirect_callback_page(
             title=title,
@@ -54,7 +54,7 @@ def make_integration_oauth_callback_page(
             message=message,
             tone="success" if ok else "error",
             detail=detail,
-            action_label="Open Proliferate",
+            action_label="Open Proliferate X",
             action_href=deep_link_url,
             action_visible=not DESKTOP_DEEP_LINK_LAUNCH_ENABLED,
             launch_url=deep_link_url if DESKTOP_DEEP_LINK_LAUNCH_ENABLED else None,

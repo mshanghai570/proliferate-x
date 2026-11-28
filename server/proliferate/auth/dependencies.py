@@ -45,7 +45,7 @@ async def _require_product_ready(db: AsyncSession, user: User) -> User:
     readiness = await get_account_readiness(db, user_id=user.id)
     if not readiness.product_ready:
         raise PermissionDenied(
-            "Connect GitHub before using Proliferate Cloud product surfaces.",
+            "Connect GitHub before using Proliferate X Cloud product surfaces.",
             code="github_link_required",
         )
     return user
@@ -55,7 +55,7 @@ async def current_product_user(
     user: User = Depends(current_limited_user),
     db: AsyncSession = Depends(get_async_session),
 ) -> User:
-    """Acting user for Proliferate Cloud product surfaces (secrets, workspaces, repos).
+    """Acting user for Proliferate X Cloud product surfaces (secrets, workspaces, repos).
 
     Hosted normally keeps the GitHub product-readiness gate. Single-org
     (self-hosted) instances admit password-only accounts: the product surfaces

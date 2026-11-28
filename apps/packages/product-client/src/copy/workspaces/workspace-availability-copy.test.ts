@@ -3,7 +3,7 @@ import { worktreeRestoreFailureCopy } from "#product/copy/workspaces/workspace-a
 
 describe("worktreeRestoreFailureCopy", () => {
   it.each([
-    ["WORKTREE_RESTORE_REPOSITORY_RECORD_MISSING", /registered in Proliferate/i],
+    ["WORKTREE_RESTORE_REPOSITORY_RECORD_MISSING", /registered in Proliferate X/i],
     ["WORKTREE_RESTORE_REPOSITORY_MISSING", /source repository/i],
     ["WORKTREE_RESTORE_BRANCH_MISSING", /recorded branch/i],
     ["WORKTREE_RESTORE_PARENT_UNAVAILABLE", /parent folder/i],

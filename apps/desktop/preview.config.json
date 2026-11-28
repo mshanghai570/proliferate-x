@@ -1,0 +1,42 @@
+{
+  "version": "0.4.30",
+  "build": {
+    "beforeBuildCommand": ""
+  },
+  "productName": "Proliferate X Preview",
+  "identifier": "com.mshanghai570.proliferate.preview",
+  "app": {
+    "windows": [
+      {
+        "title": "Proliferate X Preview",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 700,
+        "resizable": true,
+        "maximized": true,
+        "fullscreen": false,
+        "dragDropEnabled": false,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "transparent": true
+      }
+    ]
+  },
+  "bundle": {
+    "createUpdaterArtifacts": false,
+    "macOS": {
+      "minimumSystemVersion": "15.0"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": []
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": ["proliferate-preview", "proliferate-local"]
+      }
+    }
+  }
+}

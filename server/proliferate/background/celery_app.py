@@ -1,4 +1,4 @@
-"""Celery app for Proliferate background jobs."""
+"""Celery app for Proliferate X background jobs."""
 
 from __future__ import annotations
 

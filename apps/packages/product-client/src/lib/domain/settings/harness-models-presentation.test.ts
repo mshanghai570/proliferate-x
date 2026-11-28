@@ -121,7 +121,7 @@ describe("resolveAllModelsPresentation — every no-payload cause is its own arm
     expect(transport.kind).toBe("cloud_read_error");
     expect(transport.title).toBe("Models couldn't be loaded");
     // Names the hop that actually failed, not the local runtime.
-    expect(transport.detail).toBe("Proliferate Cloud didn't respond.");
+    expect(transport.detail).toBe("Proliferate X Cloud didn't respond.");
     expect(transport.retry).toBe("refetch_read");
   });
 
@@ -214,17 +214,17 @@ describe("resolveAllModelsPresentation — every no-payload cause is its own arm
       serverAnswered: true,
     });
     expect(staleSandbox.kind).toBe("cloud_no_workspace");
-    expect(staleSandbox.detail).not.toBe("Proliferate Cloud didn't respond.");
+    expect(staleSandbox.detail).not.toBe("Proliferate X Cloud didn't respond.");
     expect(staleSandbox.retry).toBe("refetch_read");
 
     // An answered error is not silence.
     const answered = cloudFailure({ errorCode: null, serverAnswered: true });
     expect(answered.kind).toBe("cloud_read_error");
-    expect(answered.detail).toBe("Proliferate Cloud returned an error.");
+    expect(answered.detail).toBe("Proliferate X Cloud returned an error.");
 
     // And silence is the one case where claiming it is established fact.
     const silent = cloudFailure({ errorCode: null, serverAnswered: false });
-    expect(silent.detail).toBe("Proliferate Cloud didn't respond.");
+    expect(silent.detail).toBe("Proliferate X Cloud didn't respond.");
   });
 
   it("E-R34: a host with no local runtime is terminal, not connecting", () => {

@@ -13,7 +13,7 @@ export function worktreeRestoreFailureCopy(
 ): string {
   switch (code) {
     case "WORKTREE_RESTORE_REPOSITORY_RECORD_MISSING":
-      return "This workspace's source repository is no longer registered in Proliferate. Reconnect that repository, refresh the workspace list, then try again.";
+      return "This workspace's source repository is no longer registered in Proliferate X. Reconnect that repository, refresh the workspace list, then try again.";
     case "WORKTREE_RESTORE_REPOSITORY_MISSING":
       return "The source repository is no longer available at its recorded location. Restore or reconnect that repository, then try again.";
     case "WORKTREE_RESTORE_BRANCH_MISSING":
@@ -21,7 +21,7 @@ export function worktreeRestoreFailureCopy(
     case "WORKTREE_RESTORE_PARENT_UNAVAILABLE":
       return "The parent folder for the recorded worktree path is unavailable. Recreate or reconnect that folder, then try again.";
     case "WORKTREE_RESTORE_PATH_OCCUPIED":
-      return "Something now exists at the recorded worktree path. Move it elsewhere, then check again; Proliferate will not overwrite it.";
+      return "Something now exists at the recorded worktree path. Move it elsewhere, then check again; Proliferate X will not overwrite it.";
     case "WORKTREE_RESTORE_REGISTRATION_CONFLICT":
       return "Another workspace or Git worktree registration conflicts with this path. Resolve that registration before trying again.";
     case "WORKTREE_RESTORE_BRANCH_CHECKED_OUT":

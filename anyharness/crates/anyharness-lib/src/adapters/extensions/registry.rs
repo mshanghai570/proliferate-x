@@ -21,14 +21,14 @@ use thiserror::Error;
 use uuid::Uuid;
 
 use super::package::private_file;
-/// Exact registry coordinates; package admission belongs to the caller.
-pub struct RegistryPackageIdentity {
-    pub namespace: String,
-    pub name: String,
-    pub version: String,
-}
+use crate::domains::extensions::manifest::ExtensionPackageIdentity;
 
 pub const OPEN_VSX_BASE_URL: &str = "https://open-vsx.org";
+
+/// Open VSX publishes checksum and archive files from a dedicated content host.
+/// Its API responds to artifact requests with a redirect to this origin.
+const OPEN_VSX_ARTIFACT_CDN_URL: &str = "https://openvsx.eclipsecontent.org";
+const MAX_REDIRECTS: usize = 4;
 
 const USER_AGENT: &str = "proliferate-anyharness-extensions";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
@@ -67,15 +67,17 @@ pub struct FetchedPackage {
 /// `staging_dir` under a unique hidden name.
 pub fn fetch_registry_package(
     base: &str,
-    identity: &RegistryPackageIdentity,
+    identity: &ExtensionPackageIdentity,
     staging_dir: &Path,
     max_package_bytes: u64,
 ) -> Result<FetchedPackage, RegistryFetchError> {
     let base = Url::parse(base).map_err(|_| RegistryFetchError::MalformedMetadata)?;
+    let cdn =
+        Url::parse(OPEN_VSX_ARTIFACT_CDN_URL).map_err(|_| RegistryFetchError::MalformedMetadata)?;
     let client = Client::builder()
         .connect_timeout(CONNECT_TIMEOUT)
         .timeout(REQUEST_TIMEOUT)
-        .redirect(Policy::none())
+        .redirect(registry_redirect_policy(base.clone(), cdn))
         .user_agent(USER_AGENT)
         .build()
         .map_err(|_| RegistryFetchError::Transport)?;
@@ -112,9 +114,27 @@ pub fn fetch_registry_package(
     }
 }
 
+fn registry_redirect_policy(registry_base: Url, cdn_base: Url) -> Policy {
+    let allowed = vec![registry_base, cdn_base];
+    Policy::custom(move |attempt| {
+        if attempt.previous().len() > MAX_REDIRECTS {
+            return attempt.error("too many registry redirects");
+        }
+        if is_allowed_redirect_origin(attempt.url(), &allowed) {
+            attempt.follow()
+        } else {
+            attempt.stop()
+        }
+    })
+}
+
+pub(crate) fn is_allowed_redirect_origin(url: &Url, allowed: &[Url]) -> bool {
+    allowed.iter().any(|origin| origin.origin() == url.origin())
+}
+
 fn check_identity(
     metadata: &Value,
-    identity: &RegistryPackageIdentity,
+    identity: &ExtensionPackageIdentity,
 ) -> Result<(), RegistryFetchError> {
     let namespace = string_at(metadata, &["namespace"])?;
     let name = string_at(metadata, &["name"])?;

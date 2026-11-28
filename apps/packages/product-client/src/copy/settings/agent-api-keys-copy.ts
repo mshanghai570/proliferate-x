@@ -10,7 +10,7 @@ export const AGENT_API_KEYS_COPY = {
   emptyTitle: "No API keys yet",
   emptyDescription: "Add a key to wire it into a harness later.",
   signInRequiredTitle: "Sign in required",
-  signInRequired: "Sign in to Proliferate Cloud to manage your API key vault.",
+  signInRequired: "Sign in to Proliferate X Cloud to manage your API key vault.",
   // Signed in, but the control plane is unreachable. Never a sign-in prompt to
   // someone already signed in (PR2-GATING-01 class), and never a "cloud is not
   // configured" claim: the vault is a control-plane feature, so cloud compute

@@ -34,7 +34,7 @@ export function SubmitPromptModal({ onClose }: SubmitPromptModalProps) {
       open
       onClose={handleCancel}
       title="Submit a prompt"
-      description="Prompt a coding agent to build what you want to see in Proliferate."
+      description="Prompt a coding agent to build what you want to see in Proliferate X."
       sizeClassName="max-w-lg"
       bodyClassName="px-5 pb-5 pt-0"
       telemetryBlocked
@@ -47,7 +47,7 @@ export function SubmitPromptModal({ onClose }: SubmitPromptModalProps) {
             data-telemetry-mask
             value={message}
             onChange={(event) => setMessage(event.target.value)}
-            placeholder="Prompt a coding agent to build what you want to see in Proliferate. If we like it, we'll run it and merge the result."
+            placeholder="Prompt a coding agent to build what you want to see in Proliferate X. If we like it, we'll run it and merge the result."
             className="min-h-[140px] resize-y"
           />
         </section>

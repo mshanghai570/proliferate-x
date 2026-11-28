@@ -34,22 +34,22 @@ const TEST_WORKER_LOCK_PATH_ENV: &str = "PROLIFERATE_TEST_WORKER_LOCK_PATH";
 fn worker_start_errors_preserve_the_frozen_bounded_classification() {
     for (message, kind, classification) in [
         (
-            "Proliferate Worker binary was not found.",
+            "Proliferate X Worker binary was not found.",
             WorkerStartFailureKind::BinaryMissing,
             "binary_missing",
         ),
         (
-            "Proliferate Worker exited during startup with status 1.",
+            "Proliferate X Worker exited during startup with status 1.",
             WorkerStartFailureKind::EarlyExit,
             "child_exited",
         ),
         (
-            "Failed to inspect Proliferate Worker startup: injected",
+            "Failed to inspect Proliferate X Worker startup: injected",
             WorkerStartFailureKind::InspectionFailed,
             "child_inspection_failed",
         ),
         (
-            "Failed to start Proliferate Worker with fixture: injected",
+            "Failed to start Proliferate X Worker with fixture: injected",
             WorkerStartFailureKind::SpawnFailed,
             "spawn_failed",
         ),
@@ -408,7 +408,7 @@ async fn startup_inspection_ambiguity_returns_the_complete_owned_process() {
     );
     let failure = WorkerStartFailure::new(
         WorkerStartFailureKind::InspectionFailed,
-        "Failed to inspect Proliferate Worker startup: injected".to_string(),
+        "Failed to inspect Proliferate X Worker startup: injected".to_string(),
     );
 
     let spawn::WorkerLaunchOutcome::RetainedAfterInspection {

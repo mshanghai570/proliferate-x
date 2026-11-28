@@ -37,4 +37,10 @@ export const MCP_SERVERS_COPY = {
   cancel: "Cancel",
   mutationError: "Could not save MCP server settings. Check the runtime connection and try again.",
   secretsNote: "Secret values are stored securely and cannot be viewed after saving.",
+  testConnection: "Test connection",
+  testing: "Testing…",
+  testSuccess: "Connection succeeded.",
+  testSuccessWithTools: "Connection succeeded. {count} tools available.",
+  testFailure: "Could not connect to this server.",
+  testError: "Could not test this connection. Check the runtime connection and try again.",
 } as const;

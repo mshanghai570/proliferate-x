@@ -354,6 +354,7 @@ fn mcp_server_openapi_publishes_all_management_operations_and_exact_enablement_u
         ("/v1/mcp-servers", "post"),
         ("/v1/mcp-servers/{id}", "delete"),
         ("/v1/mcp-servers/{id}/enabled", "put"),
+        ("/v1/mcp-servers/{id}/probe", "post"),
     ] {
         assert!(
             paths[path][method].is_object(),
@@ -378,13 +379,16 @@ fn mcp_server_openapi_publishes_all_management_operations_and_exact_enablement_u
         response_schema("/v1/mcp-servers/{id}/enabled", "put", "200"),
         "#/components/schemas/McpServerSummary"
     );
-    assert!(
-        paths["/v1/mcp-servers/{id}"]["delete"]["responses"]
-            .get("204")
-            .is_some()
-    );
     assert_eq!(
-        paths["/v1/mcp-servers"]["post"]["requestBody"]["content"]["application/json"]["schema"]["$ref"],
+        response_schema("/v1/mcp-servers/{id}/probe", "post", "200"),
+        "#/components/schemas/McpServerProbeResult"
+    );
+    assert!(paths["/v1/mcp-servers/{id}"]["delete"]["responses"]
+        .get("204")
+        .is_some());
+    assert_eq!(
+        paths["/v1/mcp-servers"]["post"]["requestBody"]["content"]["application/json"]["schema"]
+            ["$ref"],
         "#/components/schemas/CreateMcpServerRequest"
     );
     assert_eq!(
@@ -392,17 +396,21 @@ fn mcp_server_openapi_publishes_all_management_operations_and_exact_enablement_u
             ["schema"]["$ref"],
         "#/components/schemas/SetMcpServerEnabledRequest"
     );
+    assert!(
+        paths["/v1/mcp-servers/{id}/probe"]["post"]
+            .get("requestBody")
+            .is_none(),
+        "probe must be id-only and never accept a draft config"
+    );
 
     let enablement = &spec["components"]["schemas"]["SetMcpServerEnabledRequest"];
     let variants = enablement["oneOf"]
         .as_array()
         .expect("enablement request is a raw-boolean or repository-object union");
     assert!(variants.iter().any(|variant| variant["type"] == "boolean"));
-    assert!(
-        variants.iter().any(|variant| {
-            variant["$ref"] == "#/components/schemas/McpServerRepositoryOverride"
-        })
-    );
+    assert!(variants
+        .iter()
+        .any(|variant| { variant["$ref"] == "#/components/schemas/McpServerRepositoryOverride" }));
 
     let repository_override = &spec["components"]["schemas"]["McpServerRepositoryOverride"];
     assert_eq!(

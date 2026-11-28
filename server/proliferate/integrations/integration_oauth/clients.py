@@ -55,7 +55,7 @@ def _registration_token_auth_method(metadata: AuthorizationServerMetadata) -> st
             return method
     raise IntegrationOAuthProviderError(
         "unsupported_client_auth",
-        "OAuth provider does not support a client authentication method Proliferate can use.",
+        "OAuth provider does not support a client authentication method Proliferate X can use.",
     )
 
 

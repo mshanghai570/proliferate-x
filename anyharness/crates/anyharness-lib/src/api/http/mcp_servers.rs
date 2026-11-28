@@ -1,13 +1,15 @@
 use super::blocking::run_blocking;
 use super::error::ApiError;
 use crate::app::AppState;
+use crate::domains::mcp_servers::probe::ProbeError;
 use anyharness_contract::v1::mcp_servers::{
-    CreateMcpServerRequest, ListMcpServersResponse, McpServerSummary, SetMcpServerEnabledRequest,
+    CreateMcpServerRequest, ListMcpServersResponse, McpServerProbeResult, McpServerSummary,
+    SetMcpServerEnabledRequest,
 };
 use axum::{
-    Json,
     extract::{Path, State},
     http::StatusCode,
+    Json,
 };
 
 const DATA_KEY_REQUIRED_DETAIL: &str =
@@ -135,4 +137,33 @@ pub async fn remove_mcp_server(
         .map_err(|_| unavailable())?
         .map_err(invalid)?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(post, path = "/v1/mcp-servers/{id}/probe", params(("id" = String, Path)), responses((status = 200, body = McpServerProbeResult)), tag = "mcp_servers")]
+pub async fn probe_mcp_server(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+) -> Result<Json<McpServerProbeResult>, ApiError> {
+    let service = state.mcp_probe_service.clone();
+    service
+        .probe(&id)
+        .await
+        .map(Json)
+        .map_err(|error| match error {
+            ProbeError::UnknownServer => {
+                ApiError::not_found("MCP server not found", "MCP_SERVER_NOT_FOUND")
+            }
+            ProbeError::MissingDataKey => ApiError::new(
+                StatusCode::SERVICE_UNAVAILABLE,
+                DATA_KEY_REQUIRED_DETAIL,
+                None,
+                Some("MCP_SERVER_DATA_KEY_REQUIRED"),
+            ),
+            ProbeError::InvalidRecord => ApiError::new(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "MCP server management unavailable",
+                None,
+                Some("MCP_SERVERS_UNAVAILABLE"),
+            ),
+        })
 }

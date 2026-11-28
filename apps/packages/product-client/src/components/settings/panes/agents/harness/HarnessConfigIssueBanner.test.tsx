@@ -19,6 +19,6 @@ it("keeps post-install configuration warnings actionless", () => {
   render(<HarnessConfigIssueBanner agent={agent} />);
 
   expect(screen.getByText("Login required")).toBeTruthy();
-  expect(screen.getByText("Sign in with Codex in Proliferate.")).toBeTruthy();
+  expect(screen.getByText("Sign in with Codex in Proliferate X.")).toBeTruthy();
   expect(screen.queryByRole("button")).toBeNull();
 });

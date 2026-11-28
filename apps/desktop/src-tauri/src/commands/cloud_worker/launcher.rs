@@ -1,4 +1,4 @@
-//! Resolves a direct Proliferate Worker executable for Desktop-owned launches.
+//! Resolves a direct Proliferate X Worker executable for Desktop-owned launches.
 //!
 //! Debug preparation may build the current checkout, but it completes before
 //! this module returns. Callers must create protected child descriptors only
@@ -122,11 +122,11 @@ pub(super) enum WorkerLauncherError {
 
 impl fmt::Display for WorkerLauncherError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let build = "Proliferate Worker debug build";
+        let build = "Proliferate X Worker debug build";
         match self {
             Self::DebugManifestUnavailable => write!(
                 f,
-                "Proliferate Worker debug manifest {WORKER_MANIFEST} is unavailable"
+                "Proliferate X Worker debug manifest {WORKER_MANIFEST} is unavailable"
             ),
             Self::DebugBuildStart(error) => write!(f, "Failed to start the {build}: {error}"),
             Self::DebugBuildFailed(status) => write!(f, "{build} failed with {status}"),
@@ -137,7 +137,7 @@ impl fmt::Display for WorkerLauncherError {
             Self::CargoArtifactAmbiguous => write!(f, "{build} returned multiple executables"),
             Self::ExecutableRejected(rejection) => write!(
                 f,
-                "Proliferate Worker executable candidate was rejected: {}",
+                "Proliferate X Worker executable candidate was rejected: {}",
                 rejection.as_str()
             ),
         }

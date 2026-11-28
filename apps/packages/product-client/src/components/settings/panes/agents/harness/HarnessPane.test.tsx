@@ -79,6 +79,7 @@ const state = vi.hoisted(() => ({
 }));
 const putMutate = vi.hoisted(() => vi.fn());
 const createKeyMutate = vi.hoisted(() => vi.fn());
+const createProviderMutate = vi.hoisted(() => vi.fn());
 const mintSeatMutate = vi.hoisted(() => vi.fn());
 const revokeKeyMutate = vi.hoisted(() => vi.fn());
 const overrideMutate = vi.hoisted(() => vi.fn());
@@ -121,6 +122,7 @@ vi.mock("@proliferate/cloud-sdk-react", () => ({
   useOrgAgentPolicy: () => ({ data: undefined, isLoading: false }),
   usePutAuthSelections: () => ({ mutate: putMutate, isPending: false }),
   useCreateAgentApiKey: () => ({ mutate: createKeyMutate, isPending: false }),
+  useCreateAgentProviderConfig: () => ({ mutate: createProviderMutate, isPending: false }),
   useMintAgentSeat: () => ({ mutateAsync: mintSeatMutate, isPending: false }),
   useRevokeAgentApiKey: () => ({ mutate: revokeKeyMutate, isPending: false }),
   useUpsertAgentModelOverride: () => ({ mutate: overrideMutate, isPending: false }),
@@ -385,7 +387,7 @@ function seededOpencodeApiKeySelection() {
 }
 
 function gatewayCard() {
-  return screen.getByRole("button", { name: "Proliferate gateway" }) as HTMLButtonElement;
+  return screen.getByRole("button", { name: "Proliferate X gateway" }) as HTMLButtonElement;
 }
 
 afterEach(() => {
@@ -438,7 +440,7 @@ describe("HarnessPane authentication", () => {
     state.agentSurface = "cloud";
     renderPane("claude");
 
-    expect(screen.getByText("Installation and readiness in Proliferate Cloud.")).toBeTruthy();
+    expect(screen.getByText("Installation and readiness in Proliferate X Cloud.")).toBeTruthy();
     expect(screen.queryByText(/Workspace/)).toBeNull();
 
     fireEvent.click(gatewayCard());
@@ -554,7 +556,7 @@ describe("HarnessPane authentication", () => {
     renderPane("claude");
 
     const gateway = () =>
-      screen.getByRole("button", { name: "Proliferate gateway" });
+      screen.getByRole("button", { name: "Proliferate X gateway" });
     const apiKey = () => screen.getByRole("button", { name: "API key" });
     const cli = () => screen.getByRole("button", { name: "CLI login" });
 
@@ -693,7 +695,7 @@ describe("HarnessPane authentication", () => {
 
     // Cursor has no gateway recipe (agent-auth.md: "typed refusal, no gateway
     // route exists for cursor") — the gateway card is omitted, not disabled.
-    expect(screen.queryByRole("button", { name: "Proliferate gateway" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Proliferate X gateway" })).toBeNull();
     expect(screen.getByRole("button", { name: "API key" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "CLI login" })).toBeTruthy();
   });
@@ -756,7 +758,7 @@ describe("HarnessPane authentication", () => {
     renderPane("opencode");
 
     // Point 4 (ruling 2026-07-27): no method rows at all for opencode.
-    expect(screen.queryByRole("button", { name: "Proliferate gateway" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Proliferate X gateway" })).toBeNull();
     expect(screen.queryByRole("button", { name: "API key" })).toBeNull();
     expect(screen.queryByRole("button", { name: "CLI login" })).toBeNull();
 
@@ -1052,7 +1054,7 @@ describe("HarnessPane authentication", () => {
     renderPane("claude");
 
     expect(screen.queryByRole("button", { name: "Authenticate" })).toBeNull();
-    expect(screen.queryAllByText(/Sign in to Proliferate Cloud/).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/Sign in to Proliferate X Cloud/).length).toBeGreaterThan(0);
   });
 
   // P1-a regression: `localAgent?.supportsLogin ?? canRunLogin` let `??`
@@ -1086,27 +1088,27 @@ describe("HarnessPane authentication", () => {
     state.cloudActive = false;
     renderPane("claude");
 
-    expect(screen.queryAllByText(/Sign in to Proliferate Cloud/).length).toBeGreaterThan(0);
-    expect(screen.queryByRole("button", { name: "Proliferate gateway" })).toBeNull();
+    expect(screen.queryAllByText(/Sign in to Proliferate X Cloud/).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Proliferate X gateway" })).toBeNull();
   });
 
   // The founder ruling for PR 5f: model-auth (BYOK/api_key + gateway route) is
   // an auth-plane surface. A signed-in user with NO cloud compute (E2B) — a
   // local-only or self-hosted install — must still get the route cards to store
   // a key or pick a route. Previously the local surface hid them behind the
-  // compute-based `cloudActive`, showing "Sign in to Proliferate Cloud".
+  // compute-based `cloudActive`, showing "Sign in to Proliferate X Cloud".
   it("shows the model-auth route cards for an authenticated user without cloud compute", () => {
     state.authStatus = "authenticated";
     state.cloudActive = false;
     const { container } = renderPane("claude");
 
     // No sign-in prompt: the auth plane is ready even without cloud compute.
-    expect(screen.queryAllByText(/Sign in to Proliferate Cloud/).length).toBe(0);
+    expect(screen.queryAllByText(/Sign in to Proliferate X Cloud/).length).toBe(0);
     // The exact route markers the qualification DOM asserts.
     expect(container.querySelector('[data-harness-route-option="claude:gateway"]')).not.toBeNull();
     expect(container.querySelector('[data-harness-route-option="claude:api_key"]')).not.toBeNull();
     expect(container.querySelector('[data-harness-route-option="claude:cli"]')).not.toBeNull();
-    expect(screen.getByRole("button", { name: "Proliferate gateway" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Proliferate X gateway" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "API key" })).toBeTruthy();
   });
 });

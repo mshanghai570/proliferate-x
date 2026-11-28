@@ -77,12 +77,12 @@ describe("useAppNavigationCommandActions support routing", () => {
 
   it("vendor: routes through the existing feedback report window, visible", () => {
     hookMocks.supportMenuAction = { kind: "vendor" };
-    hookMocks.supportDisabledReason = "Sign in to Proliferate Cloud to send feedback.";
+    hookMocks.supportDisabledReason = "Sign in to Proliferate X Cloud to send feedback.";
     const { result } = renderHook(() => useAppNavigationCommandActions(), { wrapper });
 
     expect(result.current.openSupport.hidden).toBeFalsy();
     expect(result.current.openSupport.disabledReason).toBe(
-      "Sign in to Proliferate Cloud to send feedback.",
+      "Sign in to Proliferate X Cloud to send feedback.",
     );
 
     act(() => {
@@ -99,7 +99,7 @@ describe("useAppNavigationCommandActions support routing", () => {
       url: "https://acme.example.com/support",
     };
     // Vendor auth would otherwise disable it; operator must ignore that.
-    hookMocks.supportDisabledReason = "Sign in to Proliferate Cloud to send feedback.";
+    hookMocks.supportDisabledReason = "Sign in to Proliferate X Cloud to send feedback.";
     const { result } = renderHook(() => useAppNavigationCommandActions(), { wrapper });
 
     expect(result.current.openSupport.hidden).toBeFalsy();

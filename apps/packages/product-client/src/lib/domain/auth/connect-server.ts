@@ -87,9 +87,9 @@ export interface ServerMeta {
 
 /**
  * Structural check that a `/meta` response body is actually shaped like a
- * Proliferate server's `MetaResponse` — a non-200 or a differently-shaped
+ * Proliferate X server's `MetaResponse` — a non-200 or a differently-shaped
  * body (any other web server, a typo'd host, etc.) must read as "not a
- * Proliferate server," never as a crash.
+ * Proliferate X server," never as a crash.
  *
  * `minDesktopVersionEnforced` is read tolerantly: absent or non-boolean on an
  * otherwise well-shaped response still passes, defaulting to `false` on the

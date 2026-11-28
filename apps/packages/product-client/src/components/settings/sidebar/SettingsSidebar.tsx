@@ -22,6 +22,7 @@ import { SidebarNavRow } from "#product/primitives/patterns/sidebar/SidebarNavRo
 import { ProviderIcon } from "#product/primitives/icons/provider-icons";
 import { SidebarAccountFooter } from "#product/components/app/sidebar/SidebarAccountFooter";
 import { StatusDot } from "#product/primitives/StatusDot";
+import { formatProductVersionLabel } from "#product/copy/product/brand-copy";
 import { SHORTCUTS } from "#product/config/shortcuts/registry";
 import {
   TEMPORARILY_SHOW_ADMIN_SETTINGS_FOR_UI_ITERATION,
@@ -81,10 +82,10 @@ function harnessNavIcon(kind: string) {
 const SETTINGS_NAV_ICONS = {
   account: CircleUser,
   "agent-api-keys": KeyRound,
-  "agent-providers": Brain,
+  "agent-native-providers": KeyRound,
   "agent-custom": Blocks,
   "agent-skills": Brain,
-  "agent-rules": Brain,
+  "agent-mcp-servers": Blocks,
   "agent-claude": harnessNavIcon("claude"),
   "agent-codex": harnessNavIcon("codex"),
   "agent-cursor": harnessNavIcon("cursor"),
@@ -309,7 +310,7 @@ export function SettingsSidebar({
             ))}
             {appVersion ? (
               <div className="px-2.5 py-2 text-ui-sm text-muted-foreground">
-                Proliferate v{appVersion}
+                {formatProductVersionLabel(appVersion)}
               </div>
             ) : null}
           </div>

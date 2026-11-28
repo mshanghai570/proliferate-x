@@ -1,5 +1,6 @@
 import type {
   CreateMcpServerRequest,
+  McpServerProbeResult,
   SetMcpServerEnabledRequest,
 } from "@anyharness/sdk";
 import { getAnyHarnessClient, type AnyHarnessClientConnection } from "@anyharness/sdk-react";
@@ -25,4 +26,11 @@ export function setMcpServerEnabled(
 
 export function removeMcpServer(connection: AnyHarnessClientConnection, id: string) {
   return getAnyHarnessClient(connection).mcpServers.remove(id);
+}
+
+export function probeMcpServer(
+  connection: AnyHarnessClientConnection,
+  id: string,
+): Promise<McpServerProbeResult> {
+  return getAnyHarnessClient(connection).mcpServers.probe(id);
 }

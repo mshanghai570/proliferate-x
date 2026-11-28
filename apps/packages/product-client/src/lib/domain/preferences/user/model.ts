@@ -4,6 +4,7 @@ import type {
   UiFontSizeId,
   WindowZoomId,
 } from "#product/lib/domain/preferences/appearance";
+import type { ImportedThemePreference } from "#product/lib/domain/preferences/vscode-theme";
 import type {
   DefaultLiveSessionControlValuesByAgentKind,
 } from "#product/lib/domain/preferences/user/session-defaults";
@@ -14,9 +15,6 @@ import type {
 } from "#product/lib/domain/preferences/review-preferences";
 import { DEFAULT_OPEN_IN_TARGET_ID } from "#product/config/open-target-defaults";
 import type { ReleaseTitle } from "#product/lib/domain/updates/release-notice";
-import type { ImportedAppTheme } from "#product/lib/domain/preferences/imported-app-theme";
-
-import type { ImportedSyntaxTheme } from "#product/lib/domain/preferences/imported-syntax-theme";
 
 export type BranchPrefixType = "none" | "proliferate" | "github_username";
 export type TurnEndSoundId = "ding";
@@ -32,12 +30,14 @@ export type ThemePreset = "mono";
 export interface UserPreferences {
   themePreset: ThemePreset;
   colorMode: ColorMode;
-  importedAppTheme: ImportedAppTheme | null;
-  importedSyntaxTheme: ImportedSyntaxTheme | null;
+  /** Imported VSCode-compatible theme applied when the resolved mode matches. */
+  importedTheme: ImportedThemePreference | null;
+  /** Installed macOS font family for UI text, or null for the built-in stack. */
+  uiFontFamily: string | null;
+  /** Installed macOS font family for code and diffs, or null for the built-in stack. */
+  codeFontFamily: string | null;
   uiFontSizeId: UiFontSizeId;
   readableCodeFontSizeId: ReadableCodeFontSizeId;
-  uiFontFamily: string | null;
-  codeFontFamily: string | null;
   windowZoomId: WindowZoomId;
   defaultChatAgentKind: string;
   defaultChatModelIdByAgentKind: Record<string, string>;
@@ -58,7 +58,7 @@ export interface UserPreferences {
    */
   deleteBranchOnArchive: boolean;
   /**
-   * Keep Proliferate up to date: when on (the default), an available update
+   * Keep Proliferate X up to date: when on (the default), an available update
    * downloads on its own and the sidebar update button is the only surface
    * until it is ready. When off, the `available` phase surfaces a toast asking
    * for the click, because then a click is genuinely required.
@@ -73,12 +73,11 @@ export interface UserPreferences {
 export const NEW_USER_DEFAULTS: UserPreferences = {
   themePreset: "mono",
   colorMode: "dark",
-  importedAppTheme: null,
-  importedSyntaxTheme: null,
-  uiFontSizeId: "default",
-  readableCodeFontSizeId: "default",
+  importedTheme: null,
   uiFontFamily: null,
   codeFontFamily: null,
+  uiFontSizeId: "default",
+  readableCodeFontSizeId: "default",
   windowZoomId: "default",
   defaultChatAgentKind: "claude",
   defaultChatModelIdByAgentKind: {},
@@ -104,12 +103,11 @@ export const NEW_USER_DEFAULTS: UserPreferences = {
 export const PERSISTED_RECORD_BACKFILL: UserPreferences = {
   themePreset: "mono",
   colorMode: "dark",
-  importedAppTheme: null,
-  importedSyntaxTheme: null,
-  uiFontSizeId: "default",
-  readableCodeFontSizeId: "default",
+  importedTheme: null,
   uiFontFamily: null,
   codeFontFamily: null,
+  uiFontSizeId: "default",
+  readableCodeFontSizeId: "default",
   windowZoomId: "default",
   defaultChatAgentKind: "",
   defaultChatModelIdByAgentKind: {},

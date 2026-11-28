@@ -21,7 +21,9 @@ import { isDefaultSidebarWorkspaceTypes } from "#product/lib/domain/workspaces/s
 import { buildConfiguredCloudRepoKeys } from "#product/lib/domain/workspaces/cloud/cloud-workspace-creation";
 import { cloudRepositoryKey } from "#product/lib/domain/settings/repositories";
 import { titleForStartBlockReason } from "#product/lib/domain/workspaces/cloud/cloud-workspace-status-presentation";
+import { ProliferateXMark } from "#product/components/brand/ProliferateXMark";
 import { CAPABILITY_COPY } from "#product/copy/capabilities/capability-copy";
+import { PRODUCT_DISPLAY_NAME } from "#product/copy/product/brand-copy";
 import { ARCHIVE_TOAST_COPY } from "#product/copy/workspaces/archive-toast-copy";
 import { APP_ROUTES } from "#product/config/app-routes";
 import { SHORTCUTS } from "#product/config/shortcuts/registry";
@@ -390,7 +392,10 @@ export const MainSidebar = memo(function MainSidebar({
           </DebugProfiler>
         )}>
         <ProductSidebarBody>
-          <ProductSidebarBrandRow label="Proliferate" />
+          <ProductSidebarBrandRow
+            icon={<ProliferateXMark className="icon-control" />}
+            label={PRODUCT_DISPLAY_NAME}
+          />
           {/* Only the brand row and New chat stay pinned. Everything below
               scrolls with the repository list. */}
           <DebugProfiler id="workspace-sidebar-primary-nav">

@@ -117,14 +117,14 @@ describe("showToast — announcement", () => {
       weight: "announcement",
       badge: "UPDATE",
       tone: "success",
-      title: "Proliferate 0.4.1 is ready",
+      title: "Proliferate X 0.4.1 is ready",
       description: "Restart takes about 5 seconds.",
       secondary: { label: "Later", onClick: () => {} },
       commit: { label: "Restart", onClick: commit },
     });
 
     expect(screen.getByText("UPDATE")).toBeTruthy();
-    const title = screen.getByText("Proliferate 0.4.1 is ready");
+    const title = screen.getByText("Proliferate X 0.4.1 is ready");
     expect(title.className).toContain("whitespace-normal");
     expect(screen.getByText("Restart takes about 5 seconds.")).toBeTruthy();
 

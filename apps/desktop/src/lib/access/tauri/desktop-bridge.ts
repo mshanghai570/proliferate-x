@@ -15,6 +15,7 @@ import type {
 } from "@proliferate/product-client/host/desktop-updater-bridge";
 
 import { getRuntimeInfo, restartRuntime } from "./runtime";
+import { deleteAiProviderKey, discoverAiProviderModels, hasAiProviderKey, promptAiProviderKey } from "./ai-providers";
 import {
   getHomeDir,
   inspectPath,
@@ -51,7 +52,6 @@ import {
   stagedUpdateStatus,
 } from "./updater";
 import { getDesktopInstallId } from "./desktop-install-id";
-import { listLocalFontFamilies } from "./fonts";
 import {
   ensureDesktopDispatchWorker,
   stopDesktopDispatchWorker,
@@ -60,7 +60,9 @@ import {
   readWorkspaceScratchPad,
   writeWorkspaceScratchPad,
 } from "./workspace-scratch";
+import { listSystemFonts } from "./fonts";
 import { saveDiagnosticJson } from "./diagnostics";
+import { openSettingsExport, saveSettingsExport } from "./settings-export";
 import {
   beginSupportSnapshotPreparation,
   beginSupportSnapshotSubmission,
@@ -96,6 +98,14 @@ const desktopSupportSnapshotBridge: DesktopSupportSnapshotBridge = {
  * fallbacks beyond what the underlying functions already provide.
  */
 export const desktopBridge: DesktopBridge = {
+  aiProviders: {
+    isSupported: isTauriRuntimeAvailable,
+    promptForKey: promptAiProviderKey,
+    hasKey: hasAiProviderKey,
+    deleteKey: deleteAiProviderKey,
+    discoverModels: discoverAiProviderModels,
+  },
+
   runtime: {
     async getConnection(): Promise<LocalRuntimeSnapshot> {
       const info = await getRuntimeInfo();
@@ -137,7 +147,6 @@ export const desktopBridge: DesktopBridge = {
   },
 
   nativeUi: {
-    listLocalFontFamilies,
     showContextMenu: showNativeContextMenu,
     subscribeMenuCommands(
       listener: (command: ProductCommand) => void,
@@ -176,6 +185,15 @@ export const desktopBridge: DesktopBridge = {
     applyMacosWindowChrome: applyMacWindowChrome,
     isMainWebviewAvailable: isMainTauriWebviewAvailable,
     revealCurrentWindow,
+  },
+
+  fonts: {
+    async listSystemFonts() {
+      if (!isTauriRuntimeAvailable()) {
+        return [];
+      }
+      return listSystemFonts();
+    },
   },
 
   updater: {
@@ -296,5 +314,10 @@ export const desktopBridge: DesktopBridge = {
 
   connect: {
     fetchServerMeta,
+  },
+
+  settingsExport: {
+    save: saveSettingsExport,
+    open: openSettingsExport,
   },
 };

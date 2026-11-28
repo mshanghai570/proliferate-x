@@ -64,6 +64,7 @@ use crate::domains::sessions::deletion::SessionDeleteWorkflow;
 use crate::domains::sessions::links::completions::LinkCompletionStore;
 use crate::domains::sessions::links::service::SessionLinkService;
 use crate::domains::sessions::links::store::SessionLinkStore;
+use crate::domains::sessions::mcp_bindings::crypto::{load_data_cipher_from_env, DATA_KEY_ENV_VAR};
 use crate::domains::sessions::mcp_bindings::integration_gateway::IntegrationGatewaySessionLaunchExtension;
 use crate::domains::sessions::mcp_bindings::product_registry::ProductMcpEndpointRegistry;
 use crate::domains::sessions::runtime::SessionRuntime;
@@ -94,7 +95,6 @@ use crate::domains::workspaces::worktree_runtime::WorkspaceWorktreeRuntime;
 use crate::live::sessions::LiveSessionManager;
 use crate::live::terminals::{AgentLoginTerminalService, TerminalService};
 use crate::live::workflows::WorkflowManager;
-use crate::persistence::data_cipher::{load_data_cipher_from_env, DATA_KEY_ENV_VAR};
 use crate::persistence::Db;
 
 #[cfg(test)]
@@ -175,13 +175,10 @@ pub struct AppState {
     pub mobility_runtime: Arc<MobilityRuntime>,
     pub materialization_runtime: Arc<MaterializationRuntime>,
     pub plan_service: Arc<PlanService>,
-    pub project_retrieval_manager:
-        Arc<crate::domains::sessions::retrieval::ProjectRetrievalManager>,
-    pub agent_rules_manager: Arc<crate::domains::sessions::agent_rules::AgentRulesManager>,
     pub skill_manager: Arc<crate::domains::skills::SkillManager>,
+    pub mcp_servers_manager: Arc<crate::domains::mcp_servers::UserMcpServerManager>,
+    pub mcp_probe_service: Arc<crate::domains::mcp_servers::McpServerProbeService>,
     pub extension_manager: Arc<ExtensionManager>,
-    pub project_mcp_manager:
-        Arc<crate::domains::sessions::mcp_bindings::project::ProjectMcpManager>,
     /// Origin the registry install route fetches from. Production uses Open VSX;
     /// tests point it at a local stub.
     pub extension_registry_base_url: String,
@@ -213,12 +210,6 @@ impl AppState {
         let auth_manager = AuthManager::new(load_runtime_target_id());
         let session_data_cipher =
             load_data_cipher_from_env().map_err(AppStateInitError::InvalidDataKey)?;
-        let project_mcp_manager = Arc::new(
-            crate::domains::sessions::mcp_bindings::project::ProjectMcpManager::new(
-                db.clone(),
-                session_data_cipher.clone(),
-            ),
-        );
         let session_delete_workflow = SessionDeleteWorkflow::with_participants(
             db.clone(),
             vec![
@@ -302,14 +293,16 @@ impl AppState {
             runtime_home.clone(),
         ));
         let plan_service = Arc::new(PlanService::new(PlanStore::new(db.clone())));
-        let project_retrieval_manager = Arc::new(
-            crate::domains::sessions::retrieval::ProjectRetrievalManager::new(runtime_home.clone()),
-        );
-        let agent_rules_manager = Arc::new(
-            crate::domains::sessions::agent_rules::AgentRulesManager::new(runtime_home.clone()),
-        );
         let skill_manager = Arc::new(crate::domains::skills::SkillManager::new(
             runtime_home.clone(),
+        ));
+        let mcp_servers_manager = Arc::new(crate::domains::mcp_servers::UserMcpServerManager::new(
+            db.clone(),
+            session_data_cipher.clone(),
+        ));
+        let mcp_probe_service = Arc::new(crate::domains::mcp_servers::McpServerProbeService::new(
+            db.clone(),
+            session_data_cipher.clone(),
         ));
         let extension_manager = Arc::new(ExtensionManager::new(db.clone(), runtime_home.clone()));
         let goal_service = Arc::new(GoalService::new(GoalStore::new(db.clone())));
@@ -459,13 +452,17 @@ impl AppState {
             subagent_session_hooks.clone(),
             review_session_hooks.clone(),
             integration_gateway_session_launch_extension.clone(),
-            project_mcp_manager.clone(),
+            Arc::new(
+                crate::domains::mcp_servers::extension::UserMcpServersLaunchExtension::new(
+                    db.clone(),
+                    session_data_cipher.clone(),
+                ),
+            ),
             goal_session_hooks,
             loop_session_hooks,
             activity_session_hooks,
             workflow_session_extension.clone(),
             skill_manager.clone(),
-            agent_rules_manager.clone(),
         ];
         // Checkpoints precede SessionRuntime; workspace lifecycle wraps it later.
         let workspace_checkpoint_service =
@@ -655,10 +652,9 @@ impl AppState {
             materialization_runtime,
             plan_service,
             skill_manager,
-            agent_rules_manager,
-            project_retrieval_manager,
+            mcp_servers_manager,
+            mcp_probe_service,
             extension_manager,
-            project_mcp_manager,
             extension_registry_base_url: OPEN_VSX_BASE_URL.to_string(),
             plan_runtime,
             goal_service,

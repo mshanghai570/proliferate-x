@@ -16,7 +16,7 @@ describe("buildFileTreeNativeContextMenuItems", () => {
     });
 
     expect(items).toMatchObject([
-      { id: "open-in-proliferate", label: "Open in Proliferate" },
+      { id: "open-in-proliferate", label: "Open in Proliferate X" },
       { kind: "separator" },
       { id: "open-target:finder", label: "Finder" },
       { id: "open-target:copy-path", label: "Copy path" },

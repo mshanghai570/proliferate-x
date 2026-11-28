@@ -65,7 +65,7 @@ export function useRepoAddedToast() {
       tone: "success",
       badge: "Added",
       title: repoName,
-      description: source === "cloud" ? "Proliferate Cloud" : sourceRoot,
+      description: source === "cloud" ? "Proliferate X Cloud" : sourceRoot,
       secondary: {
         label: "Create workspace",
         onClick: () => {

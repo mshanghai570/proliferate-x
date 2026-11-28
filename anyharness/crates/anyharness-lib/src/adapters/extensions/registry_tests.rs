@@ -2,11 +2,14 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::thread;
 
+use reqwest::Url;
 use sha2::{Digest, Sha256};
 
-use super::registry::RegistryPackageIdentity;
-use super::registry::{fetch_registry_package, FetchedPackage, RegistryFetchError};
+use super::registry::{
+    fetch_registry_package, is_allowed_redirect_origin, FetchedPackage, RegistryFetchError,
+};
 use super::vsix_tests::TempDirGuard;
+use crate::domains::extensions::manifest::ExtensionPackageIdentity;
 
 pub(crate) const PAYLOAD: &[u8] = b"not really a vsix, but bytes are bytes";
 const MAX: u64 = 1024 * 1024;
@@ -15,10 +18,11 @@ pub(crate) struct Route {
     path: &'static str,
     status: u16,
     body: Vec<u8>,
+    location: Option<&'static str>,
 }
 
-fn identity() -> RegistryPackageIdentity {
-    RegistryPackageIdentity {
+fn identity() -> ExtensionPackageIdentity {
+    ExtensionPackageIdentity {
         namespace: "example".into(),
         name: "demo".into(),
         version: "1.0.0".into(),
@@ -51,13 +55,16 @@ pub(crate) fn serve(routes: Vec<Route>) -> String {
                 .nth(1)
                 .unwrap_or_default()
                 .to_string();
-            let (status, body) = routes
+            let (status, body, location) = routes
                 .iter()
                 .find(|route| route.path == path)
-                .map(|route| (route.status, route.body.clone()))
-                .unwrap_or((404, Vec::new()));
+                .map(|route| (route.status, route.body.clone(), route.location))
+                .unwrap_or((404, Vec::new(), None));
+            let location = location
+                .map(|value| format!("Location: {value}\r\n"))
+                .unwrap_or_default();
             let head = format!(
-                "HTTP/1.1 {status} stub\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                "HTTP/1.1 {status} stub\r\n{location}Content-Length: {}\r\nConnection: close\r\n\r\n",
                 body.len()
             );
             let _ = stream.write_all(head.as_bytes());
@@ -91,16 +98,19 @@ pub(crate) fn standard_routes(checksum_body: String, payload: &[u8]) -> Vec<Rout
             path: "/api/example/demo/1.0.0",
             status: 200,
             body: metadata("1.0.0", "/files/demo.vsix", "/files/demo.sha256"),
+            location: None,
         },
         Route {
             path: "/files/demo.vsix",
             status: 200,
             body: payload.to_vec(),
+            location: None,
         },
         Route {
             path: "/files/demo.sha256",
             status: 200,
             body: checksum_body.into_bytes(),
+            location: None,
         },
     ]
 }
@@ -110,6 +120,27 @@ fn expect_error(result: Result<FetchedPackage, RegistryFetchError>) -> RegistryF
         Ok(_) => panic!("expected the registry fetch to fail"),
         Err(error) => error,
     }
+}
+
+#[test]
+fn allows_only_registry_and_artifact_cdn_redirect_origins() {
+    let registry = Url::parse("https://open-vsx.org").expect("registry url");
+    let cdn = Url::parse("https://openvsx.eclipsecontent.org").expect("cdn url");
+    let allowed = [registry, cdn];
+
+    assert!(is_allowed_redirect_origin(
+        &Url::parse("https://open-vsx.org/api/example/demo/1.0.0/file/demo.vsix").expect("url"),
+        &allowed,
+    ));
+    assert!(is_allowed_redirect_origin(
+        &Url::parse("https://openvsx.eclipsecontent.org/example/demo/1.0.0/demo.vsix")
+            .expect("url"),
+        &allowed,
+    ));
+    assert!(!is_allowed_redirect_origin(
+        &Url::parse("https://evil.example/demo.vsix").expect("url"),
+        &allowed,
+    ));
 }
 
 #[test]
@@ -129,6 +160,83 @@ fn fetches_verified_package_into_staging() {
 }
 
 #[test]
+fn follows_same_origin_registry_artifact_redirects() {
+    let base = serve(vec![
+        Route {
+            path: "/api/example/demo/1.0.0",
+            status: 200,
+            body: metadata(
+                "1.0.0",
+                "/files/download-redirect",
+                "/files/checksum-redirect",
+            ),
+            location: None,
+        },
+        Route {
+            path: "/files/download-redirect",
+            status: 302,
+            body: Vec::new(),
+            location: Some("/files/demo.vsix"),
+        },
+        Route {
+            path: "/files/checksum-redirect",
+            status: 302,
+            body: Vec::new(),
+            location: Some("/files/demo.sha256"),
+        },
+        Route {
+            path: "/files/demo.vsix",
+            status: 200,
+            body: PAYLOAD.to_vec(),
+            location: None,
+        },
+        Route {
+            path: "/files/demo.sha256",
+            status: 200,
+            body: format!("{}  demo.vsix\n", hex_sha256(PAYLOAD)).into_bytes(),
+            location: None,
+        },
+    ]);
+    let staging = TempDirGuard::new("registry-redirect");
+
+    let fetched = fetch_registry_package(&base, &identity(), &staging, MAX)
+        .expect("registry artifact redirects should be followed");
+
+    assert_eq!(fetched.sha256, hex_sha256(PAYLOAD));
+    assert_eq!(std::fs::read(&fetched.archive).expect("archive"), PAYLOAD);
+}
+
+#[test]
+fn refuses_foreign_artifact_redirect() {
+    let base = serve(vec![
+        Route {
+            path: "/api/example/demo/1.0.0",
+            status: 200,
+            body: metadata("1.0.0", "/files/foreign-redirect", "/files/demo.sha256"),
+            location: None,
+        },
+        Route {
+            path: "/files/foreign-redirect",
+            status: 302,
+            body: Vec::new(),
+            location: Some("https://evil.example/demo.vsix"),
+        },
+        Route {
+            path: "/files/demo.sha256",
+            status: 200,
+            body: format!("{}  demo.vsix\n", hex_sha256(PAYLOAD)).into_bytes(),
+            location: None,
+        },
+    ]);
+    let staging = TempDirGuard::new("registry-redirect-foreign");
+
+    let error = expect_error(fetch_registry_package(&base, &identity(), &staging, MAX));
+
+    assert!(matches!(error, RegistryFetchError::Status(302)));
+    assert_eq!(std::fs::read_dir(&*staging).expect("staging").count(), 0);
+}
+
+#[test]
 fn refuses_artifact_urls_outside_the_registry_origin() {
     let base = serve(vec![Route {
         path: "/api/example/demo/1.0.0",
@@ -138,6 +246,7 @@ fn refuses_artifact_urls_outside_the_registry_origin() {
             "https://evil.example/demo.vsix",
             "/files/demo.sha256",
         ),
+        location: None,
     }]);
     let staging = TempDirGuard::new("registry-foreign");
 
@@ -162,6 +271,7 @@ fn rejects_metadata_that_describes_a_different_version() {
         path: "/api/example/demo/1.0.0",
         status: 200,
         body: metadata("2.0.0", "/files/demo.vsix", "/files/demo.sha256"),
+        location: None,
     }]);
     let staging = TempDirGuard::new("registry-identity");
 

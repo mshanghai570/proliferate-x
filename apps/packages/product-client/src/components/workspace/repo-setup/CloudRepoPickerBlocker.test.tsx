@@ -49,7 +49,7 @@ describe("CloudRepoPickerBlocker", () => {
           onAction: vi.fn(),
           waiting: {
             title: "Finish installing on GitHub",
-            description: "Choose which repositories Proliferate can access.",
+            description: "Choose which repositories Proliferate X can access.",
             checkAgainLabel: "I've done this — Check again",
             onCheckAgain,
             onCancel,

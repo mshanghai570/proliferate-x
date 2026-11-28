@@ -4,7 +4,7 @@ import { useUserPreferencesStore } from "#product/stores/preferences/user-prefer
 
 /**
  * Starts the download the moment an update is available, unless the user turned
- * "Keep Proliferate up to date" off.
+ * "Keep Proliferate X up to date" off.
  *
  * This makes the existing copy true instead of deleting it: the toast already
  * promised a background download, so a background download is what happens. The

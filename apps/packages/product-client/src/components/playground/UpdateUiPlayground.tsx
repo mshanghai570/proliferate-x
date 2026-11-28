@@ -6,7 +6,7 @@ import { UpdateUiPlaygroundControls } from "#product/components/playground/Updat
 
 // The standalone `?update=1` window preview is gone with the window itself: an
 // update is an event in the app, not a second app, and its one standing
-// setting ("Keep Proliferate up to date") moved to Settings → General.
+// setting ("Keep Proliferate X up to date") moved to Settings → General.
 export function UpdateUiPlayground() {
   return (
     <div className="min-h-screen bg-background text-foreground">

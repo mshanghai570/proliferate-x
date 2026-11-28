@@ -55,6 +55,18 @@ function setup(servers: McpServerSummary[] = []) {
       mutate: vi.fn(),
       mutateAsync: vi.fn(async () => undefined),
     },
+    probe: {
+      isPending: false,
+      isError: false,
+      error: null,
+      mutateAsync: vi.fn(async () => ({
+        ok: true,
+        transport: "stdio",
+        toolCount: 2,
+        durationMs: 12,
+        failureCode: null,
+      })),
+    },
   };
   state.local = true;
   state.access = access;
@@ -206,6 +218,33 @@ describe("McpServersPane", () => {
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     );
 
+  });
+
+  it("tests a saved row by id and shows only the redacted result", async () => {
+    const { access } = setup([stdioServer]);
+    fireEvent.click(screen.getByRole("button", { name: `${copy.testConnection} filesystem` }));
+
+    await waitFor(() => expect(access.probe.mutateAsync).toHaveBeenCalledWith("mcp-1"));
+    expect(await screen.findByText(copy.testSuccessWithTools.replace("{count}", "2"))).toBeTruthy();
+  });
+
+  it("shows a bounded failure for a saved-row probe", async () => {
+    const { access } = setup([stdioServer]);
+    access.probe.mutateAsync.mockResolvedValueOnce({
+      ok: false,
+      transport: "stdio",
+      toolCount: null,
+      durationMs: 8,
+      failureCode: "timeout",
+    });
+    fireEvent.click(screen.getByRole("button", { name: `${copy.testConnection} filesystem` }));
+
+    expect(await screen.findByText(copy.testFailure)).toBeTruthy();
+  });
+
+  it("does not offer a connection test before a server is saved", () => {
+    setup();
+    expect(screen.queryByRole("button", { name: copy.testConnection })).toBeNull();
   });
 
   it("shows a disconnected state and the local-runtime gate", () => {

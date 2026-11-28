@@ -132,7 +132,7 @@ describe("SessionCheckScreen", () => {
 
     expect(html).toContain("data-auth-session-check");
     expect(html).toContain("Checking your session");
-    expect(html).toContain("Proliferate is restoring your account");
+    expect(html).toContain("Proliferate X is restoring your account");
     expect(html).not.toContain("data-jank-canary=\"braille\"");
   });
 

@@ -168,7 +168,7 @@ export function AppErrorRecoverySurface({
       <div className="w-full max-w-lg space-y-5">
         <header className="space-y-2">
           <p className="text-ui-sm font-medium uppercase tracking-wider text-muted-foreground">
-            Proliferate recovery
+            Proliferate X recovery
           </p>
           <h1 className="text-title font-semibold tracking-tight">
             The app needs a quick reload

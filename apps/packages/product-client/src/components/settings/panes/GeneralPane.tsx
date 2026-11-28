@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { useProductHost } from "@proliferate/product-client/host/ProductHostProvider";
 import { SettingsSection } from "#product/primitives/patterns/settings/SettingsSection";
 import { SETTINGS_CONTROL_WIDTH_CLASS, SettingsRow } from "#product/primitives/patterns/settings/SettingsRow";
 import { PageHeader } from "#product/primitives/patterns/PageHeader";
@@ -9,8 +10,16 @@ import { SettingsMenu } from "#product/primitives/patterns/settings/SettingsMenu
 import { Switch } from "#product/primitives/Switch";
 import { OpenTargetIcon } from "#product/components/workspace/open-target/OpenTargetIcon";
 import { useAvailableEditors } from "#product/hooks/access/tauri/shell/use-available-editors";
+import { SETTINGS_EXPORT_COPY } from "#product/copy/settings/settings-export-copy";
 import { resolvePreferredOpenTarget } from "#product/lib/domain/chat/composer/preference-resolvers";
+import {
+  buildSettingsExport,
+  parseSettingsExport,
+  serializeSettingsExport,
+} from "#product/lib/domain/preferences/settings-export";
 import { emitTurnEnd } from "#product/lib/infra/events/turn-end-events";
+import { showToast, toastError } from "#product/primitives/utils/show-toast";
+import { useChatDiffPreferencesStore } from "#product/stores/chat/chat-diff-preferences-store";
 import { useUserPreferencesStore } from "#product/stores/preferences/user-preferences-store";
 
 type SettingsOpenTargetIconId =
@@ -33,10 +42,18 @@ const FINDER_TARGET = { id: "finder", label: "Finder", iconId: "finder" as const
 const TERMINAL_TARGET = { id: "terminal", label: "Terminal", iconId: "terminal" as const };
 const BRANCH_PREFIX_OPTIONS = [
   { id: "none" as const, label: "None" },
-  { id: "proliferate" as const, label: "Proliferate" },
+  { id: "proliferate" as const, label: "Proliferate X" },
   { id: "github_username" as const, label: "GitHub username" },
 ];
+const SETTINGS_EXPORT_FILE_NAME = "proliferate-x-preferences.json";
+
+type SettingsExportBusy = "export" | "import" | null;
+type SettingsExportFailure = keyof typeof SETTINGS_EXPORT_COPY.errors;
+
 export function GeneralPane() {
+  const host = useProductHost();
+  const settingsExportBridge = host.desktop?.settingsExport ?? null;
+  const [settingsExportBusy, setSettingsExportBusy] = useState<SettingsExportBusy>(null);
   const { data: editors = EMPTY_EDITORS } = useAvailableEditors();
   const preferences = useUserPreferencesStore(useShallow((state) => ({
     defaultOpenInTargetId: state.defaultOpenInTargetId,
@@ -67,6 +84,69 @@ export function GeneralPane() {
   const currentBranchPrefixLabel = BRANCH_PREFIX_OPTIONS.find(
     (option) => option.id === preferences.branchPrefixType,
   )?.label ?? "None";
+
+  function reportSettingsExportFailure(reason: SettingsExportFailure): void {
+    toastError({
+      headline: "Preferences file failed",
+      consequence: SETTINGS_EXPORT_COPY.errors[reason],
+    });
+  }
+
+  async function handleExportSettings(): Promise<void> {
+    if (!settingsExportBridge || settingsExportBusy) {
+      return;
+    }
+    setSettingsExportBusy("export");
+    try {
+      const contents = serializeSettingsExport(buildSettingsExport({
+        preferences: useUserPreferencesStore.getState(),
+        wrapLongLines: useChatDiffPreferencesStore.getState().wrapLongLines,
+      }));
+      const result = await settingsExportBridge.save({
+        suggestedFileName: SETTINGS_EXPORT_FILE_NAME,
+        contents,
+      });
+      if (result.kind === "saved") {
+        showToast({ weight: "status", message: SETTINGS_EXPORT_COPY.exported });
+      } else if (result.kind === "cancelled") {
+        showToast({ weight: "status", message: SETTINGS_EXPORT_COPY.cancelled });
+      } else {
+        reportSettingsExportFailure(result.reason);
+      }
+    } finally {
+      setSettingsExportBusy(null);
+    }
+  }
+
+  async function handleImportSettings(): Promise<void> {
+    if (!settingsExportBridge || settingsExportBusy) {
+      return;
+    }
+    setSettingsExportBusy("import");
+    try {
+      const result = await settingsExportBridge.open();
+      if (result.kind === "cancelled") {
+        showToast({ weight: "status", message: SETTINGS_EXPORT_COPY.cancelled });
+        return;
+      }
+      if (result.kind === "unavailable") {
+        reportSettingsExportFailure(result.reason);
+        return;
+      }
+      const parsed = parseSettingsExport(result.file.contents);
+      if (!parsed.ok) {
+        reportSettingsExportFailure(parsed.reason);
+        return;
+      }
+      useUserPreferencesStore.getState().setMultiple(parsed.value.userPreferences);
+      useChatDiffPreferencesStore.getState().setWrapLongLines(
+        parsed.value.chatDiffPreferences.wrapLongLines,
+      );
+      showToast({ weight: "status", message: SETTINGS_EXPORT_COPY.imported });
+    } finally {
+      setSettingsExportBusy(null);
+    }
+  }
 
   return (
     <SettingsPageBody>
@@ -128,7 +208,7 @@ export function GeneralPane() {
               when an update happens to be waiting: it is a standing preference,
               and a preference is only findable where preferences are. */}
           <SettingsRow
-            label="Keep Proliferate up to date"
+            label="Keep Proliferate X up to date"
             description="Download updates in the background and offer to restart when they're ready"
           >
             <Switch
@@ -190,6 +270,46 @@ export function GeneralPane() {
             />
           </SettingsRow>
       </SettingsSection>
+
+      {settingsExportBridge ? (
+        <SettingsSection
+          title={SETTINGS_EXPORT_COPY.sectionTitle}
+          description={SETTINGS_EXPORT_COPY.secretsNote}
+        >
+          <SettingsRow
+            label={SETTINGS_EXPORT_COPY.exportLabel}
+            description={SETTINGS_EXPORT_COPY.exportDescription}
+          >
+            <Button
+              type="button"
+              variant="secondary"
+              loading={settingsExportBusy === "export"}
+              disabled={settingsExportBusy !== null}
+              onClick={() => void handleExportSettings()}
+            >
+              {settingsExportBusy === "export"
+                ? SETTINGS_EXPORT_COPY.exporting
+                : SETTINGS_EXPORT_COPY.exportAction}
+            </Button>
+          </SettingsRow>
+          <SettingsRow
+            label={SETTINGS_EXPORT_COPY.importLabel}
+            description={SETTINGS_EXPORT_COPY.importDescription}
+          >
+            <Button
+              type="button"
+              variant="secondary"
+              loading={settingsExportBusy === "import"}
+              disabled={settingsExportBusy !== null}
+              onClick={() => void handleImportSettings()}
+            >
+              {settingsExportBusy === "import"
+                ? SETTINGS_EXPORT_COPY.importing
+                : SETTINGS_EXPORT_COPY.importAction}
+            </Button>
+          </SettingsRow>
+        </SettingsSection>
+      ) : null}
     </SettingsPageBody>
   );
 }

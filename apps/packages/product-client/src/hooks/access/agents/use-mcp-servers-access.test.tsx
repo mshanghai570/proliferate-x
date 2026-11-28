@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { useMcpServersAccess } from "./use-mcp-servers-access";
-import { createMcpServer, listMcpServers } from "#product/lib/access/anyharness/mcp-servers";
+import { createMcpServer, listMcpServers, probeMcpServer } from "#product/lib/access/anyharness/mcp-servers";
 
 const mocks = vi.hoisted(() => ({
   available: false,
@@ -23,6 +23,13 @@ vi.mock("@anyharness/sdk-react", () => ({
 vi.mock("#product/lib/access/anyharness/mcp-servers", () => ({
   createMcpServer: vi.fn(async () => ({})),
   listMcpServers: vi.fn(async () => ({ servers: [] })),
+  probeMcpServer: vi.fn(async () => ({
+    ok: true,
+    transport: "stdio",
+    toolCount: 0,
+    durationMs: 1,
+    failureCode: null,
+  })),
   removeMcpServer: vi.fn(async () => undefined),
   setMcpServerEnabled: vi.fn(async () => ({})),
 }));
@@ -71,5 +78,17 @@ describe("useMcpServersAccess", () => {
     await waitFor(() => expect(listMcpServers).toHaveBeenCalledTimes(2));
     expect(result.current.available).toBe(true);
     expect(createMcpServer).toHaveBeenCalledTimes(1);
+  });
+
+  it("probes a saved row by id without changing the management mutation", async () => {
+    mocks.available = true;
+    const { wrapper } = makeWrapper();
+    const { result } = renderHook(() => useMcpServersAccess(), { wrapper });
+
+    const probeResult = await result.current.probe.mutateAsync("mcp/1");
+    expect(probeResult.ok).toBe(true);
+    expect(probeMcpServer).toHaveBeenCalledWith({ baseUrl: "http://runtime.test" }, "mcp/1");
+    expect(createMcpServer).not.toHaveBeenCalled();
+    await waitFor(() => expect(listMcpServers).toHaveBeenCalledTimes(1));
   });
 });

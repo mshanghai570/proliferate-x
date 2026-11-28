@@ -281,7 +281,7 @@ async def finish_github_desktop_callback(
     except Exception:
         return make_browser_flow_page(
             title="GitHub sign-in failed",
-            message="The OAuth state token was invalid or expired. Start again from Proliferate.",
+            message="The OAuth state token was invalid or expired. Start again from Proliferate X.",
         )
 
     state_csrf = state_data.get(CSRF_TOKEN_KEY)
@@ -292,7 +292,7 @@ async def finish_github_desktop_callback(
     ):
         return make_browser_flow_page(
             title="GitHub sign-in failed",
-            message="The browser session could not be verified. Start again from Proliferate.",
+            message="The browser session could not be verified. Start again from Proliferate X.",
         )
 
     callback_url = build_github_callback_url(request)
@@ -302,7 +302,7 @@ async def finish_github_desktop_callback(
     except Exception:
         return make_browser_flow_page(
             title="GitHub sign-in failed",
-            message="GitHub did not return a usable account. Start again from Proliferate.",
+            message="GitHub did not return a usable account. Start again from Proliferate X.",
         )
 
     if account_email is None:

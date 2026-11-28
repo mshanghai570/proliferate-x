@@ -145,7 +145,7 @@ describe("UpdateToastPresenter — which phases speak", () => {
     expect(receipt).toMatchObject({
       weight: "announcement",
       title: "You're up to date",
-      description: "Proliferate 0.1.22 is the latest — checked just now.",
+      description: "Proliferate X 0.1.22 is the latest — checked just now.",
       duration: 4_000,
     });
     // A receipt for a question the user just asked needs no domain eyebrow.
@@ -164,7 +164,7 @@ describe("UpdateToastPresenter — available", () => {
       badge: "UPDATE",
       title: "Introducing Grok",
       description:
-        "Proliferate 0.1.24 is ready to download. Automatic updates are off.",
+        "Proliferate X 0.1.24 is ready to download. Automatic updates are off.",
     });
   });
 

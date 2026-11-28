@@ -112,7 +112,7 @@ pub(super) async fn prepare_launcher() -> Result<WorkerLauncher, WorkerStartFail
     selection.launcher.ok_or_else(|| {
         WorkerStartFailure::new(
             WorkerStartFailureKind::BinaryMissing,
-            "Proliferate Worker binary was not found.".to_string(),
+            "Proliferate X Worker binary was not found.".to_string(),
         )
     })
 }
@@ -144,13 +144,13 @@ pub(super) async fn launch_and_watch(
     tracing::info!(
         launcher = %launcher,
         config_path = %paths.config.display(),
-        "Starting Proliferate Worker"
+        "Starting Proliferate X Worker"
     );
     let spawned = spawn_worker(launcher, paths, supervisor).map_err(|error| {
-        tracing::error!(launcher = %launcher, %error, "Failed to start Proliferate Worker");
+        tracing::error!(launcher = %launcher, %error, "Failed to start Proliferate X Worker");
         WorkerStartFailure::new(
             WorkerStartFailureKind::SpawnFailed,
-            format!("Failed to start Proliferate Worker with {launcher}: {error}"),
+            format!("Failed to start Proliferate X Worker with {launcher}: {error}"),
         )
     })?;
     let mut process = CloudWorkerProcess {
@@ -181,7 +181,7 @@ pub(super) async fn launch_and_watch(
     tracing::info!(
         launcher = %launcher,
         pid = process.child.id(),
-        "Proliferate Worker spawned"
+        "Proliferate X Worker spawned"
     );
 
     let startup_deadline = Instant::now() + startup_watch_window(fresh_enrollment);
@@ -202,7 +202,7 @@ pub(super) async fn launch_and_watch(
                 launcher = %launcher,
                 %status,
                 tail_incomplete = snapshot.tail_incomplete,
-                "Proliferate Worker exited during startup"
+                "Proliferate X Worker exited during startup"
             );
             Err(WorkerStartFailure::new(
                 WorkerStartFailureKind::EarlyExit,
@@ -365,7 +365,7 @@ pub(super) async fn fence_worker_tail(
     any(target_arch = "aarch64", target_arch = "x86_64")
 ))]
 fn bundled_startup_failure_message(status: &str, snapshot: &WorkerTailSnapshot) -> String {
-    let mut message = format!("Proliferate Worker exited during startup with {status}.");
+    let mut message = format!("Proliferate X Worker exited during startup with {status}.");
     let rendered = scrub_diagnostic_text(&snapshot.render());
     if !rendered.is_empty() {
         message.push_str("\n\nLast worker output lines:\n");
@@ -452,7 +452,7 @@ pub(super) async fn launch_and_watch(
         launcher = %launcher,
         config_path = %paths.config.display(),
         log_path = %paths.log.display(),
-        "Starting Proliferate Worker"
+        "Starting Proliferate X Worker"
     );
 
     let mut command = launcher.command(&paths.config);
@@ -466,16 +466,16 @@ pub(super) async fn launch_and_watch(
     }
 
     let child = command.spawn().map_err(|error| {
-        tracing::error!(launcher = %launcher, %error, "Failed to start Proliferate Worker");
+        tracing::error!(launcher = %launcher, %error, "Failed to start Proliferate X Worker");
         WorkerStartFailure::new(
             WorkerStartFailureKind::SpawnFailed,
-            format!("Failed to start Proliferate Worker with {launcher}: {error}"),
+            format!("Failed to start Proliferate X Worker with {launcher}: {error}"),
         )
     })?;
     tracing::info!(
         launcher = %launcher,
         pid = child.id(),
-        "Proliferate Worker spawned"
+        "Proliferate X Worker spawned"
     );
 
     let mut process = CloudWorkerProcess {
@@ -495,7 +495,7 @@ pub(super) async fn launch_and_watch(
                 %status,
                 log_path = %scrubbed_log_path,
                 log_tail = %log_tail,
-                "Proliferate Worker exited during startup"
+                "Proliferate X Worker exited during startup"
             );
             Err(WorkerStartFailure::new(
                 WorkerStartFailureKind::EarlyExit,
@@ -535,7 +535,7 @@ async fn watch_startup(
         if let Some(status) = child.try_wait().map_err(|error| {
             WorkerStartFailure::new(
                 WorkerStartFailureKind::InspectionFailed,
-                format!("Failed to inspect Proliferate Worker startup: {error}"),
+                format!("Failed to inspect Proliferate X Worker startup: {error}"),
             )
         })? {
             return Ok(Some(status));

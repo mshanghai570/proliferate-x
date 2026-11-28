@@ -194,7 +194,7 @@ impl DiagnosticsShutdownCoordinator {
             Ok(false) => worker_stop.terminal(TerminalOutcomeV1::Skipped, None),
             Err(error) => {
                 product_failed = true;
-                tracing::warn!(%error, "failed to stop Proliferate Worker during app exit");
+                tracing::warn!(%error, "failed to stop Proliferate X Worker during app exit");
                 if error.starts_with("Timed out") {
                     worker_stop.terminal(TerminalOutcomeV1::TimedOut, Some("shutdown_timeout"));
                 } else if error.starts_with("Failed to inspect") {

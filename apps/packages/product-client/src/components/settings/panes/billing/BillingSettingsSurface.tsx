@@ -57,7 +57,7 @@ export function BillingSettingsSurface({
   const plan = billingPlan ? planSummary(currentPlanKey, billingPlan) : null;
   const billingLoading = enabled && workflow.billingPlanLoading && !billingPlan;
   const billingErrorMessage = enabled && workflow.billingPlanError
-    ? "Could not load the billing plan. Retry to refresh it from Proliferate Cloud."
+    ? "Could not load the billing plan. Retry to refresh it from Proliferate X Cloud."
     : null;
   const billingUnavailableMessage = !enabled
     ? "Billing is unavailable for this deployment."

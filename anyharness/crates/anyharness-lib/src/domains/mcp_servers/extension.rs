@@ -10,19 +10,20 @@ use std::fmt;
 use super::manager::unseal_credentials;
 use super::model::UserMcpServer;
 use super::store::McpServerStore;
-use anyharness_contract::v1::mcp_servers::{McpServerCredential, McpServerTransport};
-use anyharness_contract::v1::{
-    SessionMcpBindingOutcome, SessionMcpBindingNotAppliedReason, SessionMcpBindingSummary,
-    SessionMcpTransport,
-};
 use crate::domains::sessions::extensions::{
     SessionExtension, SessionLaunchContext, SessionLaunchExtras,
 };
 use crate::domains::sessions::mcp_bindings::crypto::SessionDataCipher;
 use crate::domains::sessions::mcp_bindings::model::{
-    SessionMcpEnvVar, SessionMcpHeader, SessionMcpHttpServer, SessionMcpServer, SessionMcpStdioServer,
+    SessionMcpEnvVar, SessionMcpHeader, SessionMcpHttpServer, SessionMcpServer,
+    SessionMcpStdioServer,
 };
 use crate::domains::sessions::model::SessionMcpBindingPolicy;
+use anyharness_contract::v1::mcp_servers::{McpServerCredential, McpServerTransport};
+use anyharness_contract::v1::{
+    SessionMcpBindingNotAppliedReason, SessionMcpBindingOutcome, SessionMcpBindingSummary,
+    SessionMcpTransport,
+};
 
 pub struct UserMcpServersLaunchExtension {
     store: McpServerStore,
@@ -105,7 +106,12 @@ impl SessionExtension for UserMcpServersLaunchExtension {
         for record in &records {
             let summary_id = super::admission::connection_id(&record.server_name);
             let seal = resolve_seal(record, self.cipher.as_ref());
-            let server = match (&seal.credentials, record.transport, &record.stdio_command, &record.url) {
+            let server = match (
+                &seal.credentials,
+                record.transport,
+                &record.stdio_command,
+                &record.url,
+            ) {
                 (Some(credentials), McpServerTransport::Stdio, Some(command), _) => {
                     Some(SessionMcpServer::Stdio(SessionMcpStdioServer {
                         connection_id: summary_id.clone(),
@@ -258,10 +264,7 @@ mod tests {
         session: &SessionRecord,
     ) -> SessionLaunchExtras {
         extension
-            .resolve_launch_extras(&SessionLaunchContext {
-                workspace,
-                session,
-            })
+            .resolve_launch_extras(&SessionLaunchContext { workspace, session })
             .expect("launch extras resolve")
     }
 
@@ -279,11 +282,14 @@ mod tests {
         let session = session_record(SessionMcpBindingPolicy::InheritWorkspace);
 
         assert!(
-            launch(&extension, &workspace, &session).mcp_servers.is_empty(),
+            launch(&extension, &workspace, &session)
+                .mcp_servers
+                .is_empty(),
             "no rows: nothing injects"
         );
 
-        let admitted = admit_create("filesystem", Some("Local files"), &filesystem_config()).unwrap();
+        let admitted =
+            admit_create("filesystem", Some("Local files"), &filesystem_config()).unwrap();
         let created = manager.create(&admitted).unwrap();
         manager
             .set_enabled(&created.id, Some("other-repo"), Some(true))
@@ -294,9 +300,7 @@ mod tests {
             ..workspace_record()
         };
         assert!(
-            launch(&extension, &other, &session)
-                .mcp_servers
-                .is_empty(),
+            launch(&extension, &other, &session).mcp_servers.is_empty(),
             "override targets a different repo: nothing injects"
         );
 
@@ -312,7 +316,8 @@ mod tests {
         let db = Db::open_in_memory().unwrap();
         let cipher = cipher();
         let manager = UserMcpServerManager::new(db.clone(), Some(cipher.clone()));
-        let admitted = admit_create("filesystem", Some("Local files"), &filesystem_config()).unwrap();
+        let admitted =
+            admit_create("filesystem", Some("Local files"), &filesystem_config()).unwrap();
         let created = manager.create(&admitted).unwrap();
         manager.set_enabled(&created.id, None, Some(true)).unwrap();
 
@@ -398,18 +403,28 @@ mod tests {
         let session = session_record(SessionMcpBindingPolicy::InheritWorkspace);
 
         manager.set_enabled(&created.id, None, Some(true)).unwrap();
-        assert_eq!(launch(&extension, &workspace, &session).mcp_servers.len(), 1);
+        assert_eq!(
+            launch(&extension, &workspace, &session).mcp_servers.len(),
+            1
+        );
         manager
             .set_enabled(&created.id, Some("repo-root-1"), Some(false))
             .unwrap();
-        assert!(launch(&extension, &workspace, &session).mcp_servers.is_empty());
+        assert!(launch(&extension, &workspace, &session)
+            .mcp_servers
+            .is_empty());
         manager
             .set_enabled(&created.id, Some("repo-root-1"), None)
             .unwrap();
-        assert_eq!(launch(&extension, &workspace, &session).mcp_servers.len(), 1);
+        assert_eq!(
+            launch(&extension, &workspace, &session).mcp_servers.len(),
+            1
+        );
 
         manager.remove(&created.id).unwrap();
-        assert!(launch(&extension, &workspace, &session).mcp_servers.is_empty());
+        assert!(launch(&extension, &workspace, &session)
+            .mcp_servers
+            .is_empty());
     }
 
     #[test]

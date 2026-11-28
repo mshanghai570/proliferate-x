@@ -414,7 +414,7 @@ export function CloudRepoActionDialogHost() {
             <p className="text-ui-sm text-muted-foreground" role="status">
               {cloning
                 ? "Preparing this repository on this Mac…"
-                : "Preparing this repository for Proliferate Cloud…"}
+                : "Preparing this repository for Proliferate X Cloud…"}
             </p>
           )}
         </div>

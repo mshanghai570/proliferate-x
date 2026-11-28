@@ -110,7 +110,7 @@ def render_setup_form(
     error_html = f'<p class="error">{html.escape(error)}</p>\n' if error else ""
     name_placeholder = _organization_name_placeholder(email)
     body = (
-        "<h1>Set up Proliferate</h1>\n"
+        "<h1>Set up Proliferate X</h1>\n"
         '<p class="sub">Create the first account for this instance. '
         "This account becomes the owner.</p>\n"
         f"{error_html}"
@@ -135,7 +135,7 @@ def render_setup_form(
         '<button type="submit">Claim this instance</button>\n'
         "</form>"
     )
-    return render_page("Set up Proliferate", body)
+    return render_page("Set up Proliferate X", body)
 
 
 def render_setup_success(email: str) -> str:
@@ -143,12 +143,12 @@ def render_setup_success(email: str) -> str:
         "<h1>You are all set</h1>\n"
         '<p class="sub">This instance now belongs to '
         f"<strong>{html.escape(email)}</strong>.</p>\n"
-        "<p>Open the Proliferate desktop app and sign in with your email and "
+        "<p>Open the Proliferate X desktop app and sign in with your email and "
         "password.</p>\n"
         '<p class="hint">Setup is now closed. Invite teammates from inside '
         "the app.</p>"
     )
-    return render_page("Proliferate setup complete", body)
+    return render_page("Proliferate X setup complete", body)
 
 
 def render_setup_not_found() -> str:

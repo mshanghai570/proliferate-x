@@ -17,6 +17,12 @@ vi.mock("#product/components/settings/panes/OrganizationIntegrationsPane", () =>
 vi.mock("#product/components/settings/panes/OrganizationModelPolicyPane", () => ({
   OrganizationModelPolicyPane: () => <div>pane:organization-model-policy</div>,
 }));
+vi.mock("#product/components/settings/panes/agents/mcp/McpServersPane", () => ({
+  McpServersPane: () => <div>pane:agent-mcp-servers</div>,
+}));
+vi.mock("#product/components/settings/panes/agents/native-providers/NativeProviderProfilesPane", () => ({
+  NativeProviderProfilesPane: () => <div>pane:agent-native-providers</div>,
+}));
 
 // CloudGuard's fallback panes — the "gated" outcomes we must NOT see when the
 // control plane is reachable and the user is authenticated.
@@ -109,6 +115,24 @@ afterEach(() => {
     authStatus: "authenticated",
     cloudComputeEnabled: false,
   };
+});
+
+describe("renderSettingsSection daily-driver panes", () => {
+  it("renders the MCP servers pane for agent-mcp-servers", () => {
+    renderSection("agent-mcp-servers" as never, {
+      controlPlaneReachable: true,
+      authenticated: true,
+    });
+    expect(screen.queryByText("pane:agent-mcp-servers")).not.toBeNull();
+  });
+
+  it("renders the native provider profiles pane for agent-native-providers", () => {
+    renderSection("agent-native-providers" as never, {
+      controlPlaneReachable: true,
+      authenticated: true,
+    });
+    expect(screen.queryByText("pane:agent-native-providers")).not.toBeNull();
+  });
 });
 
 describe("renderSettingsSection control-plane gating (PRO-10)", () => {

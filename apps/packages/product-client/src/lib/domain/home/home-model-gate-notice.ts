@@ -123,7 +123,7 @@ function resolveGateNotice(gate: HomeModelGate): HomeModelGateNotice | null {
       };
     case "target_unobserved":
       return {
-        text: "Proliferate Cloud hasn't reported launch options yet.",
+        text: "Proliferate X Cloud hasn't reported launch options yet.",
         actionLabel: "Check again",
         action: "check_target_again",
       };

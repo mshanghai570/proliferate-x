@@ -1,6 +1,8 @@
+import { PRODUCT_DISPLAY_NAME } from "#product/copy/product/brand-copy";
+
 export const AUTH_GATE_LABELS = {
   loadingMessage: "Checking your session",
-  loadingSubtext: "Proliferate is restoring your account before opening the workspace.",
+  loadingSubtext: `${PRODUCT_DISPLAY_NAME} is restoring your account before opening the workspace.`,
 } as const;
 
 // Shared by the persistent initial-page shell (loading -> auth). The heading is
@@ -37,7 +39,7 @@ export const CONNECT_SERVER_LABELS = {
   connectedPrefix: "Connected to",
   reset: "Reset",
   dialogTitle: "Connect to a server",
-  entryDescription: "Point this app at a self-hosted Proliferate server.",
+  entryDescription: `Point this app at a self-hosted ${PRODUCT_DISPLAY_NAME} server.`,
   addressFieldLabel: "Server address",
   addressFieldPlaceholder: "https://proliferate.corp.example",
   continue: "Continue",
@@ -55,7 +57,7 @@ export const CONNECT_SERVER_LABELS = {
   useDifferentAddress: "Use a different address",
   // Shown when the connect flow is opened from an invite link issued by a
   // different server than the one this desktop is pointed at.
-  inviteContext: "This invitation is hosted on a different Proliferate server.",
+  inviteContext: `This invitation is hosted on a different ${PRODUCT_DISPLAY_NAME} server.`,
 } as const;
 
 export const AUTH_ACCOUNT_LABELS = {

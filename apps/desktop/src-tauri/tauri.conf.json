@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/tauri-apps/tauri/dev/crates/tauri-config-schema/schema.json",
-  "productName": "Proliferate",
+  "productName": "Proliferate X",
   "version": "0.4.30",
   "identifier": "com.proliferate.app",
   "build": {
@@ -14,7 +14,7 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "title": "Proliferate",
+        "title": "Proliferate X",
         "width": 1440,
         "height": 900,
         "minWidth": 1024,

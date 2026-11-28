@@ -20,14 +20,14 @@ export function ExtensionDetails({ extensionRef, onBack }: { extensionRef: Exten
   return (
     <section aria-label="Extension details" className="flex min-h-0 min-w-0 flex-1 flex-col overflow-auto">
       <div className="px-5 pt-4">
-        <Button variant="ghost" onClick={onBack}><ArrowLeft className="icon-paired" aria-hidden />Back to extensions</Button>
+        <Button variant="ghost" onClick={onBack}><ArrowLeft className="size-4" aria-hidden />Back to extensions</Button>
       </div>
       {metadata.isError ? <ExtensionRegistryFailure error={metadata.error} onRetry={() => { void metadata.refetch(); }} />
         : !extension ? <p role="status" className="p-5 text-ui text-muted-foreground">Loading extension…</p>
         : <>
           <header className="space-y-3 p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 ref={headingRef} tabIndex={-1} className="text-heading font-semibold text-foreground">{extension.displayName}</h1>
+              <h1 ref={headingRef} tabIndex={-1} className="text-xl font-semibold text-foreground">{extension.displayName}</h1>
               {extension.verified && <Badge>Verified namespace</Badge>}
               {extension.deprecated && <Badge tone="warning">Deprecated</Badge>}
             </div>
@@ -70,7 +70,7 @@ export function ExtensionDetails({ extensionRef, onBack }: { extensionRef: Exten
                         <h2 className="font-semibold">Declared capabilities</h2>
                         <ul className="list-disc space-y-1 pl-5">{compatibility?.unsupportedCapabilities.map((capability) => <li key={capability}>{capability}</li>)}</ul>
                         <p className="text-muted-foreground">Requires VS Code API: {manifest.data.engineRequirement ?? "Not declared"}</p>
-                        {(manifest.data.hasMainEntrypoint || manifest.data.hasBrowserEntrypoint) && <p>This extension contains executable code. Proliferate does not activate it.</p>}
+                        {(manifest.data.hasMainEntrypoint || manifest.data.hasBrowserEntrypoint) && <p>This extension contains executable code. Proliferate X does not activate it.</p>}
                         <p className="text-muted-foreground">Manifest declarations describe capabilities, not a sandbox permission grant.</p>
                       </>}
               </div>}

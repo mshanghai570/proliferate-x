@@ -25,7 +25,7 @@ export function configurationDetailForAgent(
     return "Add or select credentials in Agent Authentication before using this harness as a default.";
   }
   if (agent.readiness === "login_required") {
-    return `Sign in with ${agent.displayName} in Proliferate.`;
+    return `Sign in with ${agent.displayName} in Proliferate X.`;
   }
   if (agent.readiness === "install_required") {
     return "Install this managed harness to use it in this profile.";

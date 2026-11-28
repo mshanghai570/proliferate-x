@@ -21,7 +21,7 @@ export function WorkspaceDeleteConfirmMenu({
           artifacts for this workspace. Commits, branches, and pull requests are not deleted.
         </div>
         <div className="mt-1 text-ui-sm leading-4 text-muted-foreground">
-          This cannot be undone from Proliferate.
+          This cannot be undone from Proliferate X.
         </div>
       </div>
       <PopoverMenuItem

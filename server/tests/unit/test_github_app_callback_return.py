@@ -35,7 +35,7 @@ def test_connected_page_is_self_host_safe_html() -> None:
     assert "<title>GitHub App connected</title>" in response.text
     assert (
         "The Proliferate GitHub App is connected. You can close this tab and return to "
-        "Proliferate."
+        "Proliferate X."
     ) in response.text
 
 

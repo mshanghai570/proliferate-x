@@ -99,6 +99,29 @@ pub struct ListMcpServersResponse {
     pub servers: Vec<McpServerSummary>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum McpServerProbeFailureCode {
+    SpawnFailed,
+    Timeout,
+    TransportError,
+    InitializeFailed,
+    ProtocolError,
+    ToolsListFailed,
+}
+
+/// Redacted outcome of a runtime-local saved-row connection probe. It carries
+/// no command, args, URL, header, env, tool, or remote error material.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct McpServerProbeResult {
+    pub ok: bool,
+    pub transport: McpServerTransport,
+    pub tool_count: Option<usize>,
+    pub duration_ms: u64,
+    pub failure_code: Option<McpServerProbeFailureCode>,
+}
+
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 #[serde(untagged)]
 pub enum SetMcpServerEnabledRequest {

@@ -45,7 +45,7 @@ it("shows the notice when a managed copy lands alongside a user PATH copy", asyn
   );
 
   await waitFor(() => {
-    expect(screen.getByText("Proliferate now maintains its own managed copy")).toBeTruthy();
+    expect(screen.getByText("Proliferate X now maintains its own managed copy")).toBeTruthy();
   });
   expect(screen.getByText("Your own Codex install is untouched and never modified.")).toBeTruthy();
 });
@@ -61,7 +61,7 @@ it("is absent when there is no user PATH copy", async () => {
 
   // Give the hydration read a tick to settle either way.
   await waitFor(() => {
-    expect(screen.queryByText("Proliferate now maintains its own managed copy")).toBeNull();
+    expect(screen.queryByText("Proliferate X now maintains its own managed copy")).toBeNull();
   });
 });
 
@@ -75,11 +75,11 @@ it("persists dismissal so the notice does not show again", async () => {
     </ProductHostProvider>,
   );
   await waitFor(() => {
-    expect(screen.getByText("Proliferate now maintains its own managed copy")).toBeTruthy();
+    expect(screen.getByText("Proliferate X now maintains its own managed copy")).toBeTruthy();
   });
   fireEvent.click(screen.getByText("Got it"));
   await waitFor(() => {
-    expect(screen.queryByText("Proliferate now maintains its own managed copy")).toBeNull();
+    expect(screen.queryByText("Proliferate X now maintains its own managed copy")).toBeNull();
   });
   first.unmount();
 
@@ -91,6 +91,6 @@ it("persists dismissal so the notice does not show again", async () => {
     </ProductHostProvider>,
   );
   await waitFor(() => {
-    expect(screen.queryByText("Proliferate now maintains its own managed copy")).toBeNull();
+    expect(screen.queryByText("Proliferate X now maintains its own managed copy")).toBeNull();
   });
 });

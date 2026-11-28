@@ -50,7 +50,7 @@ mod tail_tests;
 pub(super) const WORKER_STATE_NAMESPACE: &str = "cloud-worker-v2";
 pub(super) const LEGACY_WORKER_STATE_NAMESPACE: &str = "cloud-worker";
 const WORKER_CREDENTIALS_LOCKED_ERROR: &str =
-    "Cannot replace worker credentials while a Proliferate Worker is still running.";
+    "Cannot replace worker credentials while a Proliferate X Worker is still running.";
 
 #[derive(Default)]
 pub struct CloudWorkerState {

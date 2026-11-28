@@ -10,3 +10,6 @@ export type McpServerRepositoryOverride =
   components["schemas"]["McpServerRepositoryOverride"];
 export type SetMcpServerEnabledRequest =
   components["schemas"]["SetMcpServerEnabledRequest"];
+export type McpServerProbeResult = components["schemas"]["McpServerProbeResult"];
+export type McpServerProbeFailureCode =
+  components["schemas"]["McpServerProbeFailureCode"];

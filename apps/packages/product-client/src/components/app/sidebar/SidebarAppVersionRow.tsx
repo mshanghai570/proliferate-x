@@ -1,7 +1,8 @@
+import { formatProductVersionLabel } from "#product/copy/product/brand-copy";
 import { useAppVersion } from "#product/hooks/access/tauri/app/use-app-version";
 
 /**
- * Sidebar footer: `Proliferate v{x}`, plus a persistent "Connected to {server}"
+ * Sidebar footer: `Proliferate X v{x}`, plus a persistent "Connected to {server}"
  * line when the desktop is pointed at a self-managed server. This is the one
  * always-present place a user can tell which server they are on (the app is
  * otherwise identical across Cloud and self-hosted). Hosted product shows only
@@ -16,7 +17,7 @@ export function SidebarAppVersionRow({
 
   return (
     <div className="mt-1 border-t border-border px-2.5 pb-1 pt-2">
-      <div className="truncate text-ui-sm text-faint">{`Proliferate v${appVersion ?? "…"}`}</div>
+      <div className="truncate text-ui-sm text-faint">{formatProductVersionLabel(appVersion)}</div>
       {connectedServerName ? (
         <div
           className="truncate text-ui-sm text-faint"

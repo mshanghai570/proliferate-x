@@ -26,7 +26,7 @@ export function buildGitHubAppUserAuthorizationServiceView({
   return {
     id: "github-app-user-authorization",
     label: "GitHub App user authorization",
-    description: "Authorizes Proliferate Cloud to use your GitHub identity in managed sandboxes.",
+    description: "Authorizes Proliferate X Cloud to use your GitHub identity in managed sandboxes.",
     accountLabel: status?.githubLogin ? `@${status.githubLogin}` : null,
     statusLabel: loading
       ? "Checking…"

@@ -2,6 +2,7 @@ import type { AnyHarnessRequestOptions, AnyHarnessTransport } from "./core.js";
 import type {
   CreateMcpServerRequest,
   ListMcpServersResponse,
+  McpServerProbeResult,
   McpServerSummary,
   SetMcpServerEnabledRequest,
 } from "../types/mcp-servers.js";
@@ -11,6 +12,8 @@ export type {
   ListMcpServersResponse,
   McpServerConfig,
   McpServerCredential,
+  McpServerProbeFailureCode,
+  McpServerProbeResult,
   McpServerRepositoryOverride,
   McpServerSummary,
   McpServerTransport,
@@ -45,5 +48,13 @@ export class McpServersClient {
 
   remove(id: string, options?: AnyHarnessRequestOptions): Promise<void> {
     return this.transport.delete(`/v1/mcp-servers/${encodeURIComponent(id)}`, options);
+  }
+
+  probe(id: string, options?: AnyHarnessRequestOptions): Promise<McpServerProbeResult> {
+    return this.transport.post<McpServerProbeResult>(
+      `/v1/mcp-servers/${encodeURIComponent(id)}/probe`,
+      undefined,
+      options,
+    );
   }
 }

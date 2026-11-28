@@ -55,8 +55,8 @@ export function buildGitHubAppPrerequisiteBlocker({
   returnSurface: "desktop" | "web";
 }): CloudRepoPickerBlockerView | null {
   const returnGuidance = returnSurface === "desktop"
-    ? "GitHub opens in your browser, then returns you to Proliferate Desktop."
-    : "GitHub opens and returns you to Proliferate in this browser.";
+    ? "GitHub opens in your browser, then returns you to Proliferate X Desktop."
+    : "GitHub opens and returns you to Proliferate X in this browser.";
 
   if (!organizationId) {
     return {
@@ -65,7 +65,7 @@ export function buildGitHubAppPrerequisiteBlocker({
       steps: [
         setupStep("Choose an organization", "Create or join an organization first.", "current"),
         setupStep(GITHUB_SETUP_STEP_LABELS[0], "Connect the GitHub account that can access the repository.", "upcoming"),
-        setupStep(GITHUB_SETUP_STEP_LABELS[1], "Choose which organization repositories Proliferate can use.", "upcoming"),
+        setupStep(GITHUB_SETUP_STEP_LABELS[1], "Choose which organization repositories Proliferate X can use.", "upcoming"),
         setupStep(GITHUB_SETUP_STEP_LABELS[2], "Select the repository for the cloud environment.", "upcoming"),
       ],
     };
@@ -74,7 +74,7 @@ export function buildGitHubAppPrerequisiteBlocker({
   if (userAuthorizationLoading || installationLoading) {
     return {
       title: "Checking GitHub App access",
-      description: "Proliferate is checking your GitHub authorization and organization installation.",
+      description: "Proliferate X is checking your GitHub authorization and organization installation.",
       steps: buildGitHubSetupSteps({
         userAuthorized: userAuthorizationConnected,
         installationInstalled,
@@ -228,7 +228,7 @@ export function buildGitHubWaitingView({
   }
   return {
     title: "Finish installing on GitHub",
-    description: "Choose which repositories Proliferate can access, then come back here.",
+    description: "Choose which repositories Proliferate X can access, then come back here.",
     requestText: null,
     checkAgainLabel: checking ? "Checking…" : "I've done this — Check again",
     checking,

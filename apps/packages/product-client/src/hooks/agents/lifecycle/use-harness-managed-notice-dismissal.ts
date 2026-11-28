@@ -26,7 +26,7 @@ async function readDismissedMap(context: ProductStorageContext): Promise<Dismiss
 }
 
 /**
- * R2.0's one-time settings notice ("Proliferate now maintains its own managed
+ * R2.0's one-time settings notice ("Proliferate X now maintains its own managed
  * copy…") dismissal, keyed per harness so each harness shows it once
  * independently. A plain per-mount hook (unlike the suppression-map module
  * pattern elsewhere) because this is read/written from exactly one pane, with

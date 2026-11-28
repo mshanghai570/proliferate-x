@@ -24,5 +24,5 @@ export function gatewaySubtitle(
   if (enrollment?.syncStatus === "pending") {
     return "Enrollment pending";
   }
-  return "Proliferate-managed model access. No setup required.";
+  return "Proliferate X-managed model access. No setup required.";
 }

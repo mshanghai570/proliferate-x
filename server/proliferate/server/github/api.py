@@ -236,7 +236,7 @@ async def github_app_connected_page_endpoint() -> HTMLResponse:
             status_label="Connected",
             message=(
                 "The Proliferate GitHub App is connected. You can close this tab and "
-                "return to Proliferate."
+                "return to Proliferate X."
             ),
             tone="success",
         )

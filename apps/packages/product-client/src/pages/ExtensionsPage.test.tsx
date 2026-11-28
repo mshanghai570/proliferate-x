@@ -16,7 +16,7 @@ it("does not contact the registry while discovery is disabled", () => {
   const fetchImpl = vi.fn();
   vi.stubGlobal("fetch", fetchImpl);
   render(<ExtensionsPage />);
-  expect(screen.getByRole("heading", { name: "Extensions preview is disabled" })).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Extensions discovery is disabled" })).toBeTruthy();
   expect(fetchImpl).not.toHaveBeenCalled();
 });
 

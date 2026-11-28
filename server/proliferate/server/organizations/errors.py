@@ -22,7 +22,7 @@ class InstanceOrganizationAlreadyClaimed(OrganizationServiceError):
     def __init__(self) -> None:
         super().__init__(
             code="instance_already_claimed",
-            message="This Proliferate instance has already been set up.",
+            message="This Proliferate X instance has already been set up.",
             status_code=409,
         )
 
@@ -60,7 +60,7 @@ class InstanceOrganizationNotClaimed(OrganizationServiceError):
         super().__init__(
             code="instance_not_claimed",
             message=(
-                "This Proliferate instance has not been set up yet. "
+                "This Proliferate X instance has not been set up yet. "
                 "Complete first-run setup before signing in."
             ),
             status_code=503,

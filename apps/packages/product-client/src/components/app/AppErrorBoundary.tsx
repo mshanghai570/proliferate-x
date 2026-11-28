@@ -96,7 +96,7 @@ function EmergencyRecoveryShell({
     >
       <div className="w-full max-w-lg space-y-4">
         <p className="text-ui-sm font-medium uppercase tracking-wider text-muted-foreground">
-          Proliferate recovery
+          Proliferate X recovery
         </p>
         <h1 className="text-title font-semibold">The app needs a quick reload</h1>
         <p className="text-body text-muted-foreground" role="status" aria-live="polite">

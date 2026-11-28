@@ -11,7 +11,7 @@ import { RepoScopeEmptyState } from "#product/components/settings/panes/repo/Rep
  *
  * The repo-scope empty state is reachable on desktop: SettingsScreen forces the
  * repo context to "local" off desktop, but the local-context panes still render
- * this empty state. Its copy must not advertise a "runs in Proliferate Cloud"
+ * this empty state. Its copy must not advertise a "runs in Proliferate X Cloud"
  * repo on desktop, where the add-repo flow only registers a local checkout.
  */
 describe("RepoScopeEmptyState cloud copy host-gating", () => {
@@ -22,7 +22,7 @@ describe("RepoScopeEmptyState cloud copy host-gating", () => {
     onSelectCloudEnvironment: () => {},
   };
 
-  it("does not mention Proliferate Cloud on desktop", () => {
+  it("does not mention Proliferate X Cloud on desktop", () => {
     renderWithProductHost(<RepoScopeEmptyState {...callbacks} />, {
       overrides: { surface: "desktop" },
     });
@@ -34,6 +34,6 @@ describe("RepoScopeEmptyState cloud copy host-gating", () => {
     renderWithProductHost(<RepoScopeEmptyState {...callbacks} />, {
       overrides: { surface: "web" },
     });
-    expect(screen.getByText(/runs in Proliferate Cloud/i)).toBeTruthy();
+    expect(screen.getByText(/runs in Proliferate X Cloud/i)).toBeTruthy();
   });
 });

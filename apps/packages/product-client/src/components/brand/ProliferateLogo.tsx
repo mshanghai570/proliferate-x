@@ -1,11 +1,12 @@
-import { ProliferateIcon } from "#product/primitives/icons/proliferate-icons";
+import { PRODUCT_DISPLAY_NAME } from "#product/copy/product/brand-copy";
+import { ProliferateXMark } from "#product/components/brand/ProliferateXMark";
 
 export function ProliferateLogo() {
   return (
     <div className="flex items-center gap-3 text-hero">
-      <ProliferateIcon className="icon-large shrink-0 text-foreground" />
+      <ProliferateXMark className="icon-large" />
       <span className="font-['Manrope_Variable',Manrope,sans-serif] font-medium tracking-wide text-foreground">
-        PROLIFERATE
+        {PRODUCT_DISPLAY_NAME}
       </span>
     </div>
   );

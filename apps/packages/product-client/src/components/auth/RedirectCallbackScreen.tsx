@@ -41,7 +41,7 @@ export function RedirectCallbackScreen({
   tone = "neutral",
   detail,
   brandMark,
-  brandLabel = "Proliferate",
+  brandLabel = "Proliferate X",
   primaryAction,
   secondaryAction,
   className = "",

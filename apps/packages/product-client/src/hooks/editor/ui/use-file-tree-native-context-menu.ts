@@ -55,7 +55,7 @@ export function buildFileTreeNativeContextMenuItems({
   const items: NativeMenuItem[] = [
     {
       id: "open-in-proliferate",
-      label: "Open in Proliferate",
+      label: "Open in Proliferate X",
       onSelect: onOpenInProliferate,
     },
   ];

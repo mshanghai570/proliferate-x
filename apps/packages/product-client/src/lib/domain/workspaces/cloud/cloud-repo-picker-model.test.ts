@@ -120,10 +120,10 @@ describe("cloud repo picker model", () => {
     const desktop = buildGitHubSetupSteps({
       userAuthorized: false,
       installationInstalled: false,
-      returnGuidance: "GitHub opens in your browser, then returns you to Proliferate Desktop.",
+      returnGuidance: "GitHub opens in your browser, then returns you to Proliferate X Desktop.",
     });
     expect(desktop[0]?.description).toBe(
-      "GitHub opens in your browser, then returns you to Proliferate Desktop.",
+      "GitHub opens in your browser, then returns you to Proliferate X Desktop.",
     );
 
     const hostless = buildGitHubSetupSteps({
