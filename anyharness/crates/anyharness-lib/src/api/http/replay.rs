@@ -5,8 +5,8 @@ use anyharness_contract::v1::{
     ExportReplayRecordingRequest, ExportReplayRecordingResponse, ListReplayRecordingsResponse,
 };
 use axum::{
-    Json,
     extract::{Path, State},
+    Json,
 };
 
 use super::error::ApiError;

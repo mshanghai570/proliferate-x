@@ -56,10 +56,7 @@ fn valid_suggested_file_name(value: &str) -> bool {
 
 #[tauri::command]
 pub fn open_settings_export() -> Result<Option<SettingsExportFile>, String> {
-    let Some(path) = FileDialog::new()
-        .add_filter("JSON", &["json"])
-        .pick_file()
-    else {
+    let Some(path) = FileDialog::new().add_filter("JSON", &["json"]).pick_file() else {
         return Ok(None);
     };
     read_settings_export(&path).map(Some)

@@ -4,8 +4,8 @@ use anyharness_contract::v1::{
     ClearSessionGoalResponse, SessionGoalResponse, SetSessionGoalRequest,
 };
 use axum::{
-    Extension, Json,
     extract::{Path, State},
+    Extension, Json,
 };
 
 use super::access::assert_session_auth_scope;

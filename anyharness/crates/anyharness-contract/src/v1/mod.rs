@@ -67,5 +67,5 @@ pub use workspaces::*;
 pub use workspaces_lifecycle::*;
 pub use worktrees::*;
 
-pub mod skills;
 pub mod mcp_servers;
+pub mod skills;

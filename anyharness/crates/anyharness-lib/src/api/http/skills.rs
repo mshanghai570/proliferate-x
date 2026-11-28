@@ -4,9 +4,9 @@ use anyharness_contract::v1::skills::{
     ImportSkillRequest, ListSkillsResponse, SetSkillEnabledRequest, SkillSummary,
 };
 use axum::{
-    Json,
     extract::{Path, State},
     http::StatusCode,
+    Json,
 };
 
 fn invalid(error: anyhow::Error) -> ApiError {

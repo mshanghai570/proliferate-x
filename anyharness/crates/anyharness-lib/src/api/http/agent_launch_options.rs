@@ -4,9 +4,9 @@ use anyharness_contract::v1::{
     HarnessLaunchOptionsResponse, HarnessLaunchOptionsState, ProblemDetails,
 };
 use axum::{
-    Json,
     extract::{Path, State},
     http::StatusCode,
+    Json,
 };
 
 use super::agents_contract::probe_phase_to_contract;

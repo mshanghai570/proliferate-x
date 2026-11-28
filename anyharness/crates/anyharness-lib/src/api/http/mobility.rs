@@ -7,9 +7,9 @@ use anyharness_contract::v1::{
     WorkspaceMobilityArchive, WorkspaceMobilityPreflightResponse, WorkspaceMobilityRuntimeState,
 };
 use axum::{
-    Json,
     extract::{Path, State},
     http::HeaderMap,
+    Json,
 };
 use std::time::Instant;
 

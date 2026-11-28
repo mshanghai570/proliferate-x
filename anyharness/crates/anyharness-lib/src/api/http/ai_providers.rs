@@ -2,15 +2,15 @@ use anyharness_contract::v1::ai_providers::{
     DiscoverProviderModelsRequest, DiscoverProviderModelsResponse, ProviderDiscoveryError,
 };
 use axum::{
-    Json,
     http::{HeaderMap, StatusCode},
+    Json,
 };
 use tokio_util::sync::CancellationToken;
 
 use super::error::ApiError;
 use crate::integrations::openai_compatible::{
-    ProviderSecret,
     models::{discover_models, parse_endpoint},
+    ProviderSecret,
 };
 
 const NATIVE_PROVIDER_CREDENTIAL_HEADER: &str = "x-anyharness-native-provider-credential";

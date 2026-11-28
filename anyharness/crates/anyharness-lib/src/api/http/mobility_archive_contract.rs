@@ -6,15 +6,15 @@ use anyharness_contract::v1::{
     MobilitySessionRawNotificationRecord, MobilitySessionRecord, SessionEvent,
     WorkspaceMobilityArchive, WorkspaceMobilityFileEntry, WorkspaceMobilitySessionBundle,
 };
-use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
+use base64::Engine;
 use sha2::{Digest, Sha256};
 
 use super::error::ApiError;
 use crate::domains::agents::portability::AgentArtifactFileData;
 use crate::domains::mobility::model::{
-    MAX_MOBILITY_FILE_BYTES, MobilityFileData, MobilityPromptAttachmentData,
-    WorkspaceMobilityArchiveData, WorkspaceMobilitySessionBundleData,
+    MobilityFileData, MobilityPromptAttachmentData, WorkspaceMobilityArchiveData,
+    WorkspaceMobilitySessionBundleData, MAX_MOBILITY_FILE_BYTES,
 };
 use crate::domains::sessions::attachment_storage::PromptAttachmentStorage;
 use crate::domains::sessions::extensions::SessionTurnOutcome;
@@ -23,9 +23,9 @@ use crate::domains::sessions::links::model::{
     SessionLinkRecord, SessionLinkRelation, SessionLinkWorkspaceRelation,
 };
 use crate::domains::sessions::model::{
-    PendingConfigChangeRecord, PendingPromptRecord, PromptAttachmentKind, PromptAttachmentRecord,
-    PromptAttachmentState, SessionEventRecord, SessionLiveConfigSnapshotRecord,
-    SessionRawNotificationRecord, SessionRecord, serialize_action_capabilities,
+    serialize_action_capabilities, PendingConfigChangeRecord, PendingPromptRecord,
+    PromptAttachmentKind, PromptAttachmentRecord, PromptAttachmentState, SessionEventRecord,
+    SessionLiveConfigSnapshotRecord, SessionRawNotificationRecord, SessionRecord,
 };
 use crate::domains::sessions::subagents::delivery::{
     CompletionDeliveryRecord, CompletionDeliveryState,
@@ -519,12 +519,10 @@ mod tests {
             "session-1",
         )
         .is_err());
-        assert!(
-            from_contract_event(
-                event("session-1", "pending_prompt_added", r#"{"seq":1}"#),
-                "session-1",
-            )
-            .is_err()
-        );
+        assert!(from_contract_event(
+            event("session-1", "pending_prompt_added", r#"{"seq":1}"#),
+            "session-1",
+        )
+        .is_err());
     }
 }

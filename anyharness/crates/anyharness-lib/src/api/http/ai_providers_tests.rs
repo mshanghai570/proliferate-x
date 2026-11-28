@@ -4,10 +4,10 @@ use anyharness_contract::v1::ai_providers::{
     DiscoverProviderModelsRequest, ProviderDiscoveryError,
 };
 use axum::{
-    Json,
-    body::{Body, to_bytes},
-    http::{HeaderMap, Request, StatusCode, header},
+    body::{to_bytes, Body},
+    http::{header, HeaderMap, Request, StatusCode},
     response::IntoResponse,
+    Json,
 };
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -17,10 +17,10 @@ use tokio::{
 use tower::util::ServiceExt;
 use uuid::Uuid;
 
-use super::{NATIVE_PROVIDER_CREDENTIAL_HEADER, discover_provider_models, map_discovery_error};
+use super::{discover_provider_models, map_discovery_error, NATIVE_PROVIDER_CREDENTIAL_HEADER};
 use crate::{
     api::router::build_router,
-    app::{AppState, test_support},
+    app::{test_support, AppState},
     domains::agents::installer::seed::AgentSeedStore,
     integrations::openai_compatible::ProviderSecret,
     persistence::Db,
@@ -109,11 +109,9 @@ async fn discovers_exact_model_ids_and_sends_the_native_credential_only_upstream
     let request = server.await.unwrap();
 
     assert!(request.starts_with("GET /v1/models HTTP/1.1"));
-    assert!(
-        request
-            .to_ascii_lowercase()
-            .contains(&format!("authorization: bearer {credential}\r\n"))
-    );
+    assert!(request
+        .to_ascii_lowercase()
+        .contains(&format!("authorization: bearer {credential}\r\n")));
     assert_eq!(
         response
             .models

@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use anyharness_contract::v1::ai_providers::{ProviderDiscoveryError, ProviderModel};
 use futures::StreamExt;
-use reqwest::{Client, StatusCode, redirect::Policy};
+use reqwest::{redirect::Policy, Client, StatusCode};
 use serde::Deserialize;
 use tokio_util::sync::CancellationToken;
 use url::Url;
@@ -328,9 +328,7 @@ mod tests {
             .unwrap();
         let request = server.await.unwrap();
 
-        assert!(
-            request.starts_with("GET /base/v1/models?region=local&token=query-secret HTTP/1.1")
-        );
+        assert!(request.starts_with("GET /base/v1/models?region=local&token=query-secret HTTP/1.1"));
         assert_eq!(models[0].id, "org/model:latest?variant=blue");
         assert_eq!(models[0].display_name, None);
         assert!(!request.to_ascii_lowercase().contains("authorization:"));
@@ -347,11 +345,9 @@ mod tests {
             .unwrap();
         let request = server.await.unwrap();
 
-        assert!(
-            request
-                .to_ascii_lowercase()
-                .contains("authorization: bearer test-api-key\r\n")
-        );
+        assert!(request
+            .to_ascii_lowercase()
+            .contains("authorization: bearer test-api-key\r\n"));
         assert!(!request.contains("test-api-key?"));
         assert!(!format!("{secret:?}").contains("test-api-key"));
     }
@@ -519,11 +515,9 @@ mod tests {
             ProviderDiscoveryError::InvalidResponse
         );
         let source_request = source_server.await.unwrap();
-        assert!(
-            source_request
-                .to_ascii_lowercase()
-                .contains("authorization: bearer must-not-forward\r\n")
-        );
+        assert!(source_request
+            .to_ascii_lowercase()
+            .contains("authorization: bearer must-not-forward\r\n"));
         assert!(target_server.await.unwrap().is_err());
     }
 }
