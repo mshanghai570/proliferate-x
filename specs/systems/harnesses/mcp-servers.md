@@ -55,6 +55,7 @@ workspace.
 | `POST /v1/mcp-servers` | Create a server; new servers start disabled. |
 | `PUT /v1/mcp-servers/{id}/enabled` | A JSON boolean sets the user default; `{ "repoRootId": string, "enabled": boolean \| null }` sets or resets one existing repo-root override. |
 | `DELETE /v1/mcp-servers/{id}` | Remove the server and its selection state. |
+| `POST /v1/mcp-servers/{id}/probe` | Test one saved row with a bounded `initialize → notifications/initialized → tools/list` handshake. It takes no request body and never accepts draft configuration or credentials. |
 
 [`mcp_servers.rs`](../../../anyharness/crates/anyharness-lib/src/api/http/mcp_servers.rs)
 maps transport requests to the domain manager;
@@ -67,8 +68,9 @@ configuration or filesystem details.
 
 Settings → Agents → MCP servers is a thin editor over the current local
 AnyHarness runtime. The pane supports stdio and HTTP creation, user defaults,
-repository overrides and reset, and confirmed removal. Secret values are
-entered once and never returned by list or mutation responses
+repository overrides and reset, confirmed removal, and a `Test connection`
+action on saved rows only. Secret values are entered once and never returned by
+list, mutation, or probe responses
 ([`McpServersPane.tsx`](../../../apps/packages/product-client/src/components/settings/panes/agents/mcp/McpServersPane.tsx)).
 The SDK client is
 [`McpServersClient`](../../../anyharness/sdk/src/client/mcp_servers.ts).
@@ -82,6 +84,7 @@ anyharness/crates/anyharness-lib/src/domains/mcp_servers/
 ├── admission.rs  bounded user input validation
 ├── manager.rs    sealed credentials, catalog use cases, selection changes
 ├── model.rs      durable record and response projection
+├── probe.rs      saved-row resolution, bounded outbound handshake, redaction
 ├── store.rs      SQLite CRUD and corruption handling
 └── extension.rs launch selection and credential resolution
 anyharness/crates/anyharness-lib/src/api/http/mcp_servers.rs  runtime HTTP boundary
@@ -103,14 +106,17 @@ generator can execute.
 
 The manager emits bounded `mcp_server.created`, `mcp_server.enablement_changed`,
 and `mcp_server.removed` events. Launch emits `mcp_server.launch_prepared` with
-the number of prepared servers. Events exclude secrets, command configuration,
-URLs, and repository ids.
+the number of prepared servers. Probing emits `mcp_server.probe` with only the
+outcome, transport, failure code, and tool count. Events exclude secrets,
+command configuration, URLs, repository ids, and raw remote diagnostics.
 
 | Condition | Observable result | Recovery |
 | --- | --- | --- |
 | Secret-bearing create without the runtime data key | `503 MCP_SERVER_DATA_KEY_REQUIRED` | Configure `ANYHARNESS_DATA_KEY` and retry. |
 | Invalid transport data, bounds, or selection | `400 MCP_SERVER_OPERATION_FAILED` | Correct the input; the response does not echo it. |
 | Catalog or sealed-metadata corruption | `503 MCP_SERVERS_UNAVAILABLE` | Repair or remove the invalid durable record. |
+| Probe of an unknown saved row | `404 MCP_SERVER_NOT_FOUND` | Refresh the catalog and select an existing row. |
+| Probe timeout, spawn failure, or protocol failure | `200` with `ok: false` and a stable `failureCode`; no raw remote text is returned. | Correct the server or retry the connection. |
 | Selected sealed credentials cannot be opened during launch | A `not_applied` binding summary with the bounded missing-secret or resolver-error reason; the session launch continues without that server. | Restore the correct runtime data key or repair the record, then launch a new session. |
 | Server removed or selection changed during a live session | No change to that session; later launches resolve current catalog state. | Start a new session to apply the change. |
 
@@ -125,9 +131,13 @@ URLs, and repository ids.
   tests launch credential resolution and `InternalOnly` exclusion;
   [`assembly.rs`](../../../anyharness/crates/anyharness-lib/src/domains/sessions/mcp_bindings/assembly.rs)
   tests merge order and summaries.
+- [`probe.rs`](../../../anyharness/crates/anyharness-lib/src/domains/mcp_servers/probe.rs)
+  tests bounded JSON/SSE extraction and redacted outcomes.
 - [`mcp_servers_tests.rs`](../../../anyharness/crates/anyharness-lib/src/api/mcp_servers_tests.rs)
-  tests authentication, all management routes, scope denial, validation,
-  repository existence, and response redaction.
+  tests authentication, all management and probe routes, scope denial,
+  validation, repository existence, and response redaction.
+- [`openapi_tests.rs`](../../../anyharness/crates/anyharness-lib/src/api/openapi_tests.rs)
+  pins the published probe operation, response schema, and body-less request.
 - SDK: [`mcp_servers.test.ts`](../../../anyharness/sdk/src/client/mcp_servers.test.ts).
 - Settings: [`McpServersPane.test.tsx`](../../../apps/packages/product-client/src/components/settings/panes/agents/mcp/McpServersPane.test.tsx)
   and [`use-mcp-servers-access.test.tsx`](../../../apps/packages/product-client/src/hooks/access/agents/use-mcp-servers-access.test.tsx).

@@ -319,9 +319,8 @@ anyharness/sdk/src/types/extensions.ts                     generated type aliase
 - [Installed surface tests](../../../apps/packages/product-client/src/components/extensions/marketplace/InstalledExtensions.test.tsx)
   exercise inactive status, confirmation and focus restoration, failed removal,
   disconnected/older runtimes, and separation across runtime and actor changes.
-- [Installed color tests](../../../apps/packages/product-client/src/components/extensions/marketplace/InstalledExtensionColors.test.tsx)
-  exercise explicit application, unreadable palette refusal, actor changes, and
-  bounded failure copy. Runtime manager and API tests prove registered theme
+- Installed color tests exercise explicit application, unreadable palette
+  refusal, actor changes, and bounded failure copy. Runtime manager and API tests prove registered theme
   reads, include refusal, bounded inventory, authentication, and response shape.
 
 ## Current gaps

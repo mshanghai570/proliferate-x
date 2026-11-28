@@ -42,15 +42,15 @@ Each task gets an isolated git worktree for its branch, terminal, conversation, 
 ## Features
 
 - **[Native harnesses](https://proliferate.com/docs/product/agents)** - Claude Code, Codex, OpenCode, Cursor, Grok, and more
-- **Local AI providers** - connect OpenAI-compatible endpoints to local OpenCode sessions with encrypted credentials on your Mac; no Proliferate sign-in is required
+- **Custom AI providers** - add OpenAI-compatible endpoints (Chat Completions or Responses) to OpenCode's provider list; credentials live in the control-plane vault and are delivered to the harness at launch
 - **Custom ACP agents** - connect installed agents with their own command, arguments, and environment
 - **Agent skills** - import `SKILL.md` packages and resources, then enable them for all repositories or individual repositories
 - **[Worktree workspaces](https://proliferate.com/docs/product/workspaces)** - an isolated branch and working directory for every task
 - **[Parallel agents](https://proliferate.com/docs/concepts/parallel-agents)** - run agents side by side in the same workspace, each on its own task
 - **[Subagents](https://proliferate.com/docs/features/subagents)** - agents delegate scoped work to child agents and pick the results back up when they finish
 - **[Integrations](https://proliferate.com/docs/product/integrations)** - MCPs, skills, Computer Use, Browser Use, and custom tools, configured once and shared by every agent
-- **Local project MCP servers** - configure HTTP and stdio servers for a repository's local sessions, with encrypted credentials and enable, disable, replace, and remove controls
-- **Extensions marketplace (preview)** - browse Open VSX extensions, install supported declarative packages, and apply supported app and syntax theme colors in the macOS app; extension code remains inactive
+- **Local MCP servers** - configure HTTP and stdio servers for local agent sessions, with sealed credentials, a connection test, and per-repository enablement
+- **Extensions marketplace (preview)** - browse Open VSX extensions, install supported declarative packages, inspect versions, and remove them in the macOS app; extension code remains inactive
 - **[Workflows](https://proliferate.com/docs/product/workflows)** - recurring and event-driven agent runs: nightly review passes, triage on alerts, dependency bumps
 
 Personal Intel preview builds run in GitHub Actions through
@@ -70,66 +70,53 @@ Current qualification status:
 | --- | --- |
 | Local agent login | In-app provider login and refresh available without a product account; client workflow checks pass. Live provider login still needs hands-on qualification. |
 | Proliferate account | Client connection and callback checks pass; hosted service returned `503 DEPLOYMENT_PAUSED` during the audit. |
-| Project RAG | Local keyword indexing, cited search, and an explicit composer picker are authored; cloud qualification is pending. |
-| Per-agent rules | Private Markdown storage, repository replacements, launch delivery, and Settings → Agents → Rules are authored; cloud qualification is pending. |
+| Project RAG | Not included in this fork build: no local index, cited search, or composer project-context picker. |
+| Per-agent rules | Not included in this fork build: no rules storage, repository override, or Settings → Agents → Rules page. |
 | Marketplace, MCP, skills | Implemented scopes are described below; executable extension hosting is unavailable. |
 | Distribution | GitHub builds produce verified DMG artifacts; no versioned daily-driver release has been published. |
 
 ### Agent rules and project context
 
-Settings → Agents → Rules edits Markdown instructions for any runtime agent,
-including custom ACP agents. Import `.md` or `.txt` files, save a user default,
-or replace that default for a repository and its worktrees. An empty repository
-file suppresses the default; “Use user default” removes the override. Rules
-apply on the next agent process start, including resume. Existing repository
-instruction files remain independent. Rules are limited to 64 KiB of UTF-8 text.
+This fork does not include the agent-rules or project-context surfaces described
+in upstream Proliferate. There is no Settings → Agents → Rules page, no
+per-repository Markdown rule override or launch delivery, and no local project
+index or composer **Project context** picker. Repository instruction files that
+an agent reads by itself still apply.
 
-The local chat composer’s **Project context** control explicitly indexes a Git
-workspace and searches source using SQLite FTS5 keyword ranking. Review results
-with file and line citations, select excerpts, then add them to the existing
-draft. Nothing is sent to a model until you send the prompt. Indexing uses Git
-ignores, source-file limits, credential exclusions, and symlink rejection;
-source may still contain private data. Search refreshes changed and deleted
-files. The picker exposes partial-index limits and can clear the local cache.
-This version has no vector embeddings or automatic context injection.
-
-These additions are under cloud qualification. The
-[macOS fork release procedure](guides/deploying/fork-macos.md) describes native
-DMG builds and versioned GitHub publication without Apple credentials.
+The
+[macOS fork release procedure](guides/deploying/releases.md#fork-intel-preview)
+describes native DMG builds and versioned GitHub publication without Apple
+credentials.
 
 ### Current macOS customization scope
 
 The Extensions destination is visible by default in the macOS app. It provides
 Open VSX discovery, package installation, inventory, and removal. Registry
 requests use browser-managed caching without custom headers, allowing the
-macOS webview to access the public registry under its CORS policy. Open **Details
-and versions** from an installed package to inspect its registry listing and
-version history, then return to Installed. In **Installed →
-App color themes**, copy readable core colors from a declared standalone JSON or JSONC
-theme into Appearance settings. The copy survives package removal and can be
-reset in Appearance. **Installed → Syntax themes** applies foreground token
-colors from a supported theme to source views, code blocks, and diffs, together
-with matching background/text colors. The copied theme persists across restarts and package
-removal. Reset it in **Appearance → Imported syntax colors**. Theme includes and executable extensions
-are unsupported. Extension code does not activate in the editor. Set
+macOS webview to access the public registry under its CORS policy. Open a
+package's details to read its **About**, **Changelog**, **Versions**, and
+**Capabilities** tabs; **Discover** and **Installed** switch the list. Extension themes are not extracted:
+there are no **Installed → App color themes** or **Installed → Syntax themes**
+actions, and syntax colors are not imported from packages. Theme includes and
+executable extensions are unsupported. Extension code does not activate in the
+editor. Set
 `VITE_EXTENSION_MARKETPLACE=0` when building Desktop to hide the preview.
 
-Local OpenAI-compatible providers add models to local OpenCode sessions without
-a Proliferate account. They do not create standalone agents or configure every harness.
+OpenAI-compatible providers add models to local OpenCode sessions through the
+**Providers** section on OpenCode's settings page, using the control-plane
+vault. They do not create standalone agents or configure other harnesses.
 Custom ACP agents are a separate option and must implement Agent Client
 Protocol. MCP tools are available through supported integrations and local
 project server settings described below. Appearance
 settings cover built-in color modes and text sizing. The macOS app can import
-core app colors from a readable, strict JSON color theme with `type`,
-`editor.background`, and `editor.foreground`. Syntax colors are available from
-supported installed packages through **Syntax themes**. This accepts at most 256
-token rules and 32 KiB of scope/color data per theme. Token font styles,
-semantic-token overrides, includes, and external token files are unsupported.
-Theme files must use six-digit hex color values without comments or trailing
-commas. In the macOS app, enter
+core app colors from a readable, strict JSON or VS Code color theme with `type`,
+`editor.background`, and `editor.foreground`, under **Settings → Appearance →
+Imported theme**. Token font styles, semantic-token overrides, includes, and
+external token files are unsupported. Theme files must use six-digit hex color
+values without comments or trailing commas. In the macOS app, enter
 installed font family names for interface and code text under **Settings →
 Appearance**. The Mac font list offers suggestions; an unavailable manually
-entered family falls back to the built-in font. Project context retrieval and agent rules are described below; their cloud qualification is pending.
+entered family falls back to the built-in font.
 
 A minimal file for **Settings → Appearance → Imported app colors**:
 
@@ -210,86 +197,61 @@ Proliferate runs each agent through its native harness.
 
 ## Connect a custom AI provider
 
-Open **Settings → Agents → LLM providers → Add API provider**. These connections
-are saved by the local runtime; no control plane or Proliferate account is needed.
+OpenCode is the only harness with a custom provider list. Open
+**Settings → Agents → OpenCode → Providers**, select the **Local** surface, then
+choose **Add OpenAI-compatible provider**. These connections are stored in the
+control-plane vault, so they need a reachable, signed-in Proliferate account.
 Custom ACP agents have a separate settings page.
 
-1. Choose **Custom endpoint**, **Ollama**, or **LM Studio**. Local presets fill
-   the default server address; start that server and load a model first.
-   Switching setup clears the key and model fields.
-2. Enter a name and the provider's API base URL, including its API base path,
-   such as `/v1`. Proliferate uses the URL as entered.
-3. Choose **Chat Completions** or **Responses** to match the provider's API.
-4. Enter an API key if required. Leave it empty for a keyless server.
-5. Enter model IDs, one per line, and save.
+1. Enter a **Name** for the provider.
+2. Enter the **API base URL**, including the API base path, such as `/v1`.
+   Proliferate uses the URL as entered.
+3. Choose the **API format**, **Chat Completions** or **Responses**, to match the
+   provider's API.
+4. Enter an **API key** if required. Leave it empty for a keyless server.
+5. Enter **Model IDs**, one per line, and choose **Add provider**.
 
-Connections can be enabled, disabled, and removed independently. Credentials
-are encrypted with the runtime's data key, which the desktop app keeps in the
-Mac keychain. Inventory responses never return keys or full configurations.
-To change a saved connection, remove it and add it again. The runtime supports
-up to 32 local connections and 100 model IDs per connection.
+Saved providers appear in the list with an enable switch and **Remove**.
+Inventory responses never return keys or full configurations; remove and re-add a
+connection to change it.
 
-Choose **OpenCode** when creating a chat, then select one of the runtime's
-reported models. Use **Models** on the provider page to inspect and refresh the
-list. Saving does not test connectivity or confirm coding tool support. Changes
-apply to new agent processes; running sessions retain their credentials.
-
-When a managed authentication profile is applied, local connections are paused.
-The app shows that state and permits disabling or removing local entries.
-**Runtime setup and managed provider settings** opens OpenCode's existing
-configuration page, including hosted-provider keys in the control-plane vault.
-The local vault is separate and is never uploaded by the auth-state courier.
-
-The local presets use documented compatibility endpoints for
-[Ollama](https://github.com/ollama/ollama/blob/main/docs/api/openai-compatibility.mdx)
-and [LM Studio](https://lmstudio.ai/docs/developer/openai-compat).
-
-This configuration applies to local OpenCode sessions. Other harnesses retain
-their own authentication and provider settings.
+Models appear in the model picker once the runtime refreshes OpenCode's
+available models. Saving does not test connectivity or confirm coding tool
+support. Changes apply to new agent processes; running sessions keep the
+credentials they started with. Other harnesses keep their own authentication and
+provider settings.
 
 ## Connect a local project MCP server
 
-In the macOS app, open **Settings → Repo**, select your local repository,
-and open **Environment → Project MCP servers**. Enter a server name and its JSON
-configuration, then choose **Save server**. For example:
+In the macOS app, open **Settings → Agents → MCP servers**, select the **Local**
+surface, then choose **Add server**.
 
-```json
-{
-  "transport": "http",
-  "url": "http://localhost:8000/mcp",
-  "headers": {}
-}
-```
+1. Enter a **Server name** and an optional **Description**.
+2. Choose the **Transport**: **HTTP endpoint** for a URL and headers, or
+   **Command (stdio)** for a command, arguments (one per line), and environment
+   variables. A command can be an absolute executable path or a command on the
+   app's shell `PATH`; arguments are passed separately, without shell expansion.
+3. Choose **Add credential** for each header or environment value that is a
+   secret, then choose **Add server**.
 
-For a local process, use `"transport": "stdio"`, a `command`, optional `args`
-(an array of strings), and optional `env` (an object with string values). A
-command can be an absolute executable path or a command available on the app's
-shell `PATH`; arguments are passed separately, without shell expansion.
+**Test connection** runs against a saved server and reports how many tools it
+exposed. A server's **Enablement scope** is either **User default across
+repositories** or a repository whose choice overrides the default, including in
+that repository's worktrees. **Remove server** deletes it from every scope. Each
+runtime holds up to 32 servers.
 
-```json
-{
-  "transport": "stdio",
-  "command": "/absolute/path/to/mcp-server",
-  "args": [],
-  "env": {}
-}
-```
-
-Configurations and credentials are encrypted in the local runtime database
-using the macOS app's keychain-backed data key. Credentials cannot be read back
-from the settings screen. To edit a server, enter the same name and its complete
-configuration, then confirm replacement. Saving a replacement enables it.
-Each project supports up to 32 servers; names have 1–50 letters, digits, hyphens,
-or underscores and cannot start with `proliferate_`.
+Configurations and credentials are sealed in the local runtime database with the
+runtime data key; a runtime without that key reports that MCP management is
+unavailable. Secret values cannot be read back from the settings screen. To
+change a server, remove it and add it again.
 
 Enabled servers are passed to supported agent harnesses when a session process
-starts, including sessions in that repository's worktrees. Disable or remove a
+starts, including sessions in that repository's worktrees. Delete or disable a
 server to exclude it from future launches. Running sessions keep their current
 tools until their process stops. Start a new session to use saved changes
-immediately. Saving does not check connectivity or discover
-tools. Harness support determines which transports and tools are usable. OAuth
-setup, tool inspection, and per-agent server selection are not yet available.
-Project MCP settings remain local and are not exported with workspace archives.
+immediately. Harness support determines which transports and tools are usable;
+OAuth setup and per-agent server selection are not available. MCP settings
+remain local and are not exported with workspace archives.
 
 ## Connect an ACP agent
 
@@ -318,7 +280,7 @@ choose the agent, then use **Agent sign-in → Authenticate** to open its suppor
 login flow on this Mac. Complete the provider's login in the terminal/browser;
 **Refresh agent sign-in** checks credentials already saved by the provider CLI.
 Agents without an in-app login command use their documented CLI login. For
-OpenCode API connections, use **Settings → Agents → LLM providers**.
+custom endpoint connections, use **Settings → Agents → OpenCode → Providers**.
 
 Proliferate account sign-in is separate: it needs a reachable, configured control
 plane. The personal preview targets Proliferate's hosted service at
@@ -337,13 +299,12 @@ callback and be online for hosted sign-in to complete.
 
 ## Use agent skills
 
-Open **Settings → Agents → Skills**. To import one instructions file, enter a
-skill name and choose **Import SKILL.md file**; lowercase `skill.md` is also
-accepted and stored as `SKILL.md`. Instructions must contain 1–65,536 bytes of
-UTF-8 text. Use **Import skill folder** for a directory with a root `SKILL.md`
-and any relative resources referenced by the instructions. Imports are disabled initially; enable a package for all
-repositories or choose a repository override. A repository override can also
-disable a globally enabled skill.
+Open **Settings → Agents → Skills** and choose **Import skill folder** for a
+directory with a root `SKILL.md` and any relative resources referenced by the
+instructions. A package holds up to 128 files and 1 MiB. Imports start disabled.
+Choose **Enablement scope** to enable a package as the **User default across
+repositories**, or pick a repository whose choice overrides the default,
+including in that repository's worktrees.
 
 Enabled instructions are delivered when an agent session launches. Resource
 files are copied into a private `.proliferate-skills` directory in the workspace
@@ -457,23 +418,30 @@ changes from this checkout; build from source to try these changes.
 
 The fork's **Build Intel preview DMG** workflow builds branch `build/intel-dmg`
 on a GitHub-hosted Intel Mac. Find the run under **Actions**, then download
-`proliferate-preview-intel-dmg` from its artifacts. The download contains
-`Proliferate-Preview-intel.dmg`, `SHA256SUMS`, and build information identifying
+`proliferate-x-preview-intel-dmg` from its artifacts. The download contains
+`Proliferate-X-Preview-intel.dmg`, `SHA256SUMS`, and build information identifying
 the source commit. Verify the checksum before installing:
 
 ```bash
 shasum -a 256 -c SHA256SUMS
 ```
 
+This build ships without the bundled agent seed, so managed Claude and Codex
+adapter preparation runs from npm on first use and fails where the private
+adapter repositories are unreachable; OpenCode installs directly, and existing
+ACP executables can be registered under **Custom agents**.
+
 The preview requires macOS 15 or newer. It has its own app identifier, is
 ad-hoc signed without Apple notarization, and has automatic updates disabled.
 macOS may require manual approval to open it. Ad-hoc signatures can also cause
 Keychain permission prompts or require signing in again after a rebuild.
 
-The default control-plane URL is `http://127.0.0.1:8000`. Keep the local API
-running and sign in to use the custom-provider vault; the DMG bundles the
-runtime and agent seed, not PostgreSQL, Redis, or the API server. This workflow
-only uploads a test artifact; it does not publish a GitHub Release or an updater.
+The preview targets Proliferate's hosted service at
+`https://app.proliferate.com/api`, and an override in `~/.proliferate/config.json`
+takes precedence. Sign in to a reachable control plane to use the
+custom-provider vault. The DMG bundles the runtime, not PostgreSQL, Redis, or the
+API server. This workflow only uploads a test artifact; it does not publish a
+GitHub Release or an updater.
 
 ## Community
 

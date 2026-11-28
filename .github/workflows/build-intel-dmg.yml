@@ -59,44 +59,31 @@ jobs:
         run: pnpm build
       - name: Check runtime SDK settings operations
         working-directory: anyharness/sdk
-        run: pnpm exec vitest run src/client/agent-auth.test.ts src/client/extensions.test.ts src/client/agent-rules.test.ts src/client/project-retrieval.test.ts --maxWorkers=1 --fileParallelism=false
+        run: pnpm exec vitest run src/client/agent-auth.test.ts src/client/extensions.test.ts --maxWorkers=1 --fileParallelism=false
       - name: Check desktop auth callback
         working-directory: apps/desktop
-        run: pnpm exec vitest run src/lib/integrations/auth/proliferate-auth-redirect.test.ts src/lib/integrations/auth/orchestration-callback.test.ts src/lib/integrations/auth/orchestration-password-flow.test.ts --maxWorkers=1 --fileParallelism=false
+        run: pnpm exec vitest run src/lib/integrations/auth/proliferate-auth-transport.test.ts src/lib/integrations/auth/orchestration-callback.test.ts src/lib/integrations/auth/orchestration-password-flow.test.ts --maxWorkers=1 --fileParallelism=false
       - name: Check provider settings
         working-directory: apps/packages/product-client
         run: |
           pnpm exec vitest run --maxWorkers=1 --fileParallelism=false --testTimeout=20000 \
-            src/components/settings/panes/account/AccountSignInSection.test.tsx \
-            src/components/settings/panes/account/AccountServerSection.test.tsx \
+            src/components/settings/panes/account/AccountSettingsPane.test.tsx \
             src/hooks/auth/workflows/use-connect-server.test.tsx \
-            src/components/settings/panes/agents/harness/LocalHarnessAuthentication.test.tsx \
+            src/components/settings/panes/agents/harness/HarnessAuthEvidenceBadge.test.tsx \
             src/components/settings/panes/agents/harness/HarnessPane.test.tsx \
             src/components/settings/panes/agents/harness/HarnessProvidersSection.test.tsx \
             src/lib/access/extensions/open-vsx-registry.test.ts \
             src/hooks/skills/workflows/import-skill-files.test.ts \
-            src/components/settings/panes/agents/skills/SkillsSection.test.tsx \
-            src/components/settings/panes/agents/rules/AgentRulesPane.test.tsx \
-            src/lib/domain/settings/agent-rule-files.test.ts \
-            src/components/workspace/chat/input/ProjectContextButton.test.tsx \
             src/components/workspace/chat/input/ChatInput.test.tsx \
-            src/lib/domain/chat/project-context.test.ts \
             src/stores/chat/chat-input-store.test.ts \
-            src/lib/domain/settings/custom-provider-draft.test.ts \
             src/lib/domain/settings/navigation-presentation.test.ts \
             src/lib/domain/settings/navigation.test.ts \
             src/hooks/agents/workflows/use-custom-providers.test.tsx \
-            src/hooks/agents/workflows/use-local-provider-editor.test.tsx \
             src/components/settings/panes/agents/harness/CustomProviderModal.test.tsx \
             src/components/settings/panes/agents/harness/CustomProvidersSection.test.tsx \
-            src/components/settings/panes/agents/providers/LlmProvidersPane.test.tsx \
             src/components/extensions/marketplace/ExtensionMarketplaceScreen.test.tsx \
             src/components/extensions/marketplace/InstalledExtensions.test.tsx \
-            src/components/extensions/marketplace/InstalledExtensionColors.test.tsx \
-            src/components/extensions/marketplace/InstalledExtensionSyntax.test.tsx \
-            src/lib/domain/preferences/imported-syntax-theme.test.ts \
-            src/lib/infra/editor/highlighting.test.ts \
-            src/hooks/ui/highlighting/use-syntax-highlight-theme.test.tsx
+            src/lib/infra/editor/highlighting.test.ts
   package:
     needs: frontend
     if: github.repository == 'mshanghai570/proliferate' && inputs.publish_build_run_id == '' && !inputs.frontend_only
@@ -166,9 +153,6 @@ jobs:
           for (const [path, value] of Object.entries(before.paths)) assert.deepEqual(after.paths[path], value, path);
           for (const [name, value] of Object.entries(before.components.schemas)) assert.deepEqual(after.components.schemas[name], value, name);
           assert.deepEqual(after.info, before.info);
-          assert.ok(after.paths['/v1/agent-auth/local-providers']);
-          assert.ok(after.paths['/v1/agent-auth/local-providers/{id}']);
-          assert.ok(after.paths['/v1/extensions/{namespace}/{name}/{version}/syntax-themes']);
           const ids = Object.values(after.paths).flatMap(path => Object.values(path).filter(value => value && typeof value === 'object' && value.operationId).map(value => value.operationId));
           assert.equal(new Set(ids).size, ids.length, 'operation IDs must be unique');
           JS
@@ -177,41 +161,28 @@ jobs:
         run: pnpm build
       - name: Check desktop auth callback
         working-directory: apps/desktop
-        run: pnpm exec vitest run src/lib/integrations/auth/proliferate-auth-redirect.test.ts src/lib/integrations/auth/orchestration-callback.test.ts src/lib/integrations/auth/orchestration-password-flow.test.ts --maxWorkers=1 --fileParallelism=false
+        run: pnpm exec vitest run src/lib/integrations/auth/proliferate-auth-transport.test.ts src/lib/integrations/auth/orchestration-callback.test.ts src/lib/integrations/auth/orchestration-password-flow.test.ts --maxWorkers=1 --fileParallelism=false
       - name: Check provider settings
         working-directory: apps/packages/product-client
         run: |
           pnpm exec vitest run --maxWorkers=1 --fileParallelism=false --testTimeout=20000 \
-            src/components/settings/panes/account/AccountSignInSection.test.tsx \
-            src/components/settings/panes/account/AccountServerSection.test.tsx \
+            src/components/settings/panes/account/AccountSettingsPane.test.tsx \
             src/hooks/auth/workflows/use-connect-server.test.tsx \
-            src/components/settings/panes/agents/harness/LocalHarnessAuthentication.test.tsx \
+            src/components/settings/panes/agents/harness/HarnessAuthEvidenceBadge.test.tsx \
             src/components/settings/panes/agents/harness/HarnessPane.test.tsx \
             src/components/settings/panes/agents/harness/HarnessProvidersSection.test.tsx \
             src/lib/access/extensions/open-vsx-registry.test.ts \
             src/hooks/skills/workflows/import-skill-files.test.ts \
-            src/components/settings/panes/agents/skills/SkillsSection.test.tsx \
-            src/components/settings/panes/agents/rules/AgentRulesPane.test.tsx \
-            src/lib/domain/settings/agent-rule-files.test.ts \
-            src/components/workspace/chat/input/ProjectContextButton.test.tsx \
             src/components/workspace/chat/input/ChatInput.test.tsx \
-            src/lib/domain/chat/project-context.test.ts \
             src/stores/chat/chat-input-store.test.ts \
-            src/lib/domain/settings/custom-provider-draft.test.ts \
             src/lib/domain/settings/navigation-presentation.test.ts \
             src/lib/domain/settings/navigation.test.ts \
             src/hooks/agents/workflows/use-custom-providers.test.tsx \
-            src/hooks/agents/workflows/use-local-provider-editor.test.tsx \
             src/components/settings/panes/agents/harness/CustomProviderModal.test.tsx \
             src/components/settings/panes/agents/harness/CustomProvidersSection.test.tsx \
-            src/components/settings/panes/agents/providers/LlmProvidersPane.test.tsx \
             src/components/extensions/marketplace/ExtensionMarketplaceScreen.test.tsx \
             src/components/extensions/marketplace/InstalledExtensions.test.tsx \
-            src/components/extensions/marketplace/InstalledExtensionColors.test.tsx \
-            src/components/extensions/marketplace/InstalledExtensionSyntax.test.tsx \
-            src/lib/domain/preferences/imported-syntax-theme.test.ts \
-            src/lib/infra/editor/highlighting.test.ts \
-            src/hooks/ui/highlighting/use-syntax-highlight-theme.test.tsx
+            src/lib/infra/editor/highlighting.test.ts
       - name: Build native helpers
         run: |
           cargo build --locked --release --target "$TARGET" \
@@ -237,7 +208,7 @@ jobs:
         run: cargo test --locked --release --target "$TARGET" -p anyharness-lib --lib --features tokio/test-util extensions -- --test-threads=1
       - name: Check runtime SDK provider operations
         working-directory: anyharness/sdk
-        run: pnpm exec vitest run src/client/agent-auth.test.ts src/client/extensions.test.ts src/client/agent-rules.test.ts src/client/project-retrieval.test.ts --maxWorkers=1 --fileParallelism=false
+        run: pnpm exec vitest run src/client/agent-auth.test.ts src/client/extensions.test.ts --maxWorkers=1 --fileParallelism=false
       - name: Build bundled agents
         run: |
           command -v zstd >/dev/null || brew install zstd
@@ -259,9 +230,9 @@ jobs:
           fs.writeFileSync('preview.config.json', JSON.stringify({
             version: process.env.RELEASE_VERSION,
             build: { beforeBuildCommand: '' },
-            productName: 'Proliferate Preview',
+            productName: 'Proliferate X Preview',
             identifier: 'com.mshanghai570.proliferate.preview',
-            app: { windows: base.app.windows.map(window => ({ ...window, title: 'Proliferate Preview' })) },
+            app: { windows: base.app.windows.map(window => ({ ...window, title: 'Proliferate X Preview' })) },
             bundle: { createUpdaterArtifacts: false, macOS: { minimumSystemVersion: '15.0' } },
             plugins: { updater: { endpoints: [] }, 'deep-link': { desktop: { schemes: ['proliferate-preview', process.env.VITE_PROLIFERATE_DESKTOP_REDIRECT_SCHEME] } } },
           }));
@@ -273,7 +244,7 @@ jobs:
           pnpm tauri build --target "$TARGET" --bundles app,dmg --config preview.config.json
       - name: Verify app and DMG contents
         run: |
-          app="target/$TARGET/release/bundle/macos/Proliferate Preview.app"
+          app="target/$TARGET/release/bundle/macos/Proliferate X Preview.app"
           test -d "$app"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$RELEASE_VERSION"
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = com.mshanghai570.proliferate.preview
@@ -282,7 +253,7 @@ jobs:
           import os
           import plistlib
           from pathlib import Path
-          path = Path('target') / os.environ['TARGET'] / 'release/bundle/macos/Proliferate Preview.app/Contents/Info.plist'
+          path = Path('target') / os.environ['TARGET'] / 'release/bundle/macos/Proliferate X Preview.app/Contents/Info.plist'
           with path.open('rb') as file:
               metadata = plistlib.load(file)
           schemes = {scheme for entry in metadata.get('CFBundleURLTypes', []) for scheme in entry.get('CFBundleURLSchemes', [])}
@@ -299,18 +270,18 @@ jobs:
           mkdir -p artifacts
           dmg_count=$(find "target/$TARGET/release/bundle/dmg" -maxdepth 1 -name '*.dmg' | wc -l | tr -d ' ')
           test "$dmg_count" = 1
-          cp "target/$TARGET/release/bundle/dmg/"*.dmg artifacts/Proliferate-Preview-intel.dmg
-          hdiutil verify artifacts/Proliferate-Preview-intel.dmg
+          cp "target/$TARGET/release/bundle/dmg/"*.dmg artifacts/Proliferate-X-Preview-intel.dmg
+          hdiutil verify artifacts/Proliferate-X-Preview-intel.dmg
           mount_dir=$(mktemp -d)
           trap 'hdiutil detach "$mount_dir" -quiet || true' EXIT
-          hdiutil attach artifacts/Proliferate-Preview-intel.dmg -readonly -nobrowse -noautoopen -mountpoint "$mount_dir"
-          test -d "$mount_dir/Proliferate Preview.app"
+          hdiutil attach artifacts/Proliferate-X-Preview-intel.dmg -readonly -nobrowse -noautoopen -mountpoint "$mount_dir"
+          test -d "$mount_dir/Proliferate X Preview.app"
           test -L "$mount_dir/Applications"
-          cmp "$app/Contents/MacOS/proliferate" "$mount_dir/Proliferate Preview.app/Contents/MacOS/proliferate"
+          cmp "$app/Contents/MacOS/proliferate" "$mount_dir/Proliferate X Preview.app/Contents/MacOS/proliferate"
           hdiutil detach "$mount_dir" -quiet
           trap - EXIT
           rmdir "$mount_dir"
-          (cd artifacts && shasum -a 256 Proliferate-Preview-intel.dmg > SHA256SUMS)
+          (cd artifacts && shasum -a 256 Proliferate-X-Preview-intel.dmg > SHA256SUMS)
           {
             echo 'Intel preview DMG: macOS 15+, ad-hoc signed, not notarized.'
             echo "Source: $GITHUB_SHA"
@@ -320,7 +291,7 @@ jobs:
       - name: Upload Intel DMG
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: proliferate-preview-intel-dmg
+          name: proliferate-x-preview-intel-dmg
           path: artifacts/
           if-no-files-found: error
           retention-days: 14

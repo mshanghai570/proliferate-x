@@ -22,36 +22,30 @@ Let a person (or an org admin) configure their account, appearance, agents and t
 | Navigation | Route ⇄ section/repo/scope resolution, return-to context (billing checkout, org join, OAuth flow) | [use-settings-navigation.ts](../../../apps/packages/product-client/src/hooks/settings/workflows/use-settings-navigation.ts), [lib/domain/settings/navigation.ts](../../../apps/packages/product-client/src/lib/domain/settings/navigation.ts) |
 | Drafts | Cloud-environment and repo-environment editors, harness auth editor | [use-cloud-environment-draft.ts](../../../apps/packages/product-client/src/hooks/settings/workflows/use-cloud-environment-draft.ts), [use-harness-auth-editor.ts](../../../apps/packages/product-client/src/hooks/agents/workflows/use-harness-auth-editor.ts) |
 | User/repo preferences | Appearance, zoom, worktree auto-delete adoption, repo preferences — persisted through the host | [user-preferences-store.ts](../../../apps/packages/product-client/src/stores/preferences/user-preferences-store.ts), [repo-preferences-store.ts](../../../apps/packages/product-client/src/stores/preferences/repo-preferences-store.ts) |
+| Portable preferences file | Closed v1 export of canonical portable preferences plus chat diff line wrapping; no secrets, paths, ids, caches, providers, repositories, workspaces, or sessions | [settings-export.ts](../../../apps/packages/product-client/src/lib/domain/preferences/settings-export.ts), [settings-export.ts](../../../apps/desktop/src/lib/access/tauri/settings-export.ts), [settings_export.rs](../../../apps/desktop/src-tauri/src/commands/settings_export.rs) |
 | Active organization | Selected organization id for org-scoped panes | [organization-store.ts](../../../apps/packages/product-client/src/stores/organizations/organization-store.ts) |
 
-## LLM providers
+## Custom providers
 
-Settings → Agents → LLM providers manages the runtime's encrypted
-[local provider vault](../agent_auth/local-providers.md), separately from custom
-ACP agent registrations. It requires a local runtime and its encryption key,
-with no control-plane sign-in. Managed authentication takes precedence; while
-applied, local entries can be disabled or removed but cannot be newly enabled.
+Settings → Agents → OpenCode → Providers, on OpenCode's local surface, manages
+its OpenAI-compatible connections separately from custom ACP agent
+registrations. OpenCode is the only harness with this section. The connection
+record lives in the signed-in control-plane vault
+(`POST /v1/cloud/agent-auth/keys/provider-config`) and is delivered to the local
+runtime at launch, so a reachable, authenticated control plane is required.
 
-The [provider pane](../../../apps/packages/product-client/src/components/settings/panes/agents/providers/LlmProvidersPane.tsx)
-uses metadata-only inventory, confirmation for removal, and runtime-scoped
-drafts. Switching runtime or actor discards credential drafts. Writes bypass
-the query mutation cache; successful saves close the credential form immediately.
-Failed reads block edits and offer retry. The runtime's launch-options inventory
-owns displayed model choices; saving does not establish endpoint connectivity.
-
-[Local presets](../../../apps/packages/product-client/src/config/custom-provider-presets.ts)
-fill editable Ollama or LM Studio URLs and clear keys/models when switched.
-[Draft validation](../../../apps/packages/product-client/src/lib/domain/settings/custom-provider-draft.ts)
-rejects malformed endpoints, URL credentials, substitutions, and invalid model
-lists before submission; the runtime remains authoritative. Managed provider
-configuration remains available through the OpenCode settings link.
+**Add OpenAI-compatible provider** collects a name, an API base URL, an API
+format (Chat Completions or Responses), an optional API key, and model IDs
+entered one per line; **Add provider** saves it. Saved connections expose an
+enable switch and **Remove**, and inventory responses never return keys or full
+configurations. To change a saved connection, remove it and add it again. Saving
+does not test connectivity, and model choices appear only after the runtime
+refreshes its available models.
 
 ## Agent rules
 
-Settings → Agents → Rules is a local, account-independent editor over the
-[Sessions agent rules contract](../sessions/agent-rules.md). It selects catalog
-agents and repository overrides, imports Markdown/text files, and preserves
-dirty drafts until saved or discarded. The runtime owns storage and delivery.
+Not included in this fork build: there is no Settings → Agents → Rules editor,
+no repository rule override, and no runtime rule storage or launch delivery.
 
 ## Public surface
 
@@ -77,8 +71,8 @@ dirty drafts until saved or discarded. The runtime owns storage and delivery.
 | Billing (Cloud) | plan, credits, usage timeseries, checkout/portal return | [use-cloud-billing.ts](../../../apps/packages/product-client/src/hooks/access/cloud/use-cloud-billing.ts), [billing-return.ts](../../../apps/packages/product-client/src/lib/access/cloud/billing-return.ts) |
 | Agent auth + model gateway (Cloud `agent-gateway`, `auth`) | selections, enrollment, org model policy, limits/budgets, API keys | `useAuthSelections`, `useAgentGatewayEnrollment` (`@proliferate/cloud-sdk-react`); panes under [agents/harness/](../../../apps/packages/product-client/src/components/settings/panes/agents/harness/HarnessPane.tsx) |
 | Agent catalog + install (runtime `agents`) | installed harnesses, models table, install/reconcile, CLI login terminal | [use-agent-catalog.ts](../../../apps/packages/product-client/src/hooks/agents/derived/use-agent-catalog.ts), [use-harness-install-action.ts](../../../apps/packages/product-client/src/hooks/agents/workflows/use-harness-install-action.ts) |
+| User MCP servers (runtime `mcp-servers`) | local stdio/HTTP definitions, secrets, and repository enablement | [McpServersPane.tsx](../../../apps/packages/product-client/src/components/settings/panes/agents/mcp/McpServersPane.tsx); behavior belongs to [harnesses/mcp-servers.md](../harnesses/mcp-servers.md) |
 | Integrations (Cloud `integrations`) | catalog, connect (OAuth flow), health, admin definitions | [hooks/access/cloud/integrations/](../../../apps/packages/product-client/src/hooks/access/cloud/integrations/use-integration-catalog.ts) |
-| Sessions (runtime project MCP) | encrypted repository-scoped HTTP/stdio configuration, enable state, removal | [ProjectMcpSettings.tsx](../../../apps/packages/product-client/src/components/settings/panes/repo/ProjectMcpSettings.tsx), [project MCP reference](../sessions/project-mcp.md) |
 | GitHub App (Cloud `github-app`) | installation state, user authorization | [use-github-app-installation.ts](../../../apps/packages/product-client/src/hooks/settings/workflows/use-github-app-installation.ts) |
 | Secrets (Cloud `cloud-secrets`) | personal + organization secret CRUD | `PersonalSecretsPane`, `OrganizationSecretsPane` |
 | Repositories (runtime `repoRoots`, `worktrees`) | repo actions, commit instructions, worktree storage | [use-repository-settings.ts](../../../apps/packages/product-client/src/hooks/settings/workflows/use-repository-settings.ts) |
@@ -108,6 +102,12 @@ The `environments` / `repo-environment` sections edit cloud environment records 
   preferences persist via lifecycle hooks and `ProductHost.storage`; no pane
   writes localStorage directly
   ([hooks/preferences/lifecycle/](../../../apps/packages/product-client/src/hooks/preferences/lifecycle/use-user-preferences-lifecycle.ts)).
+- **Preferences files are portable and secret-free.** The General pane offers
+  export/import only when the Desktop bridge supplies the narrow file capability;
+  the closed v1 validator rejects extra keys and credential-shaped values, and
+  imported users re-enter provider keys and sign in again. The native command
+  returns only a file name, never a chosen path
+  ([settings-export-copy.ts](../../../apps/packages/product-client/src/copy/settings/settings-export-copy.ts)).
 - **Appearance scaling obeys the gate.** Panes use semantic scale classes
   only; the appearance-scaling checker bans literal sizes
   ([appearance-scaling.md](appearance-scaling.md),
@@ -184,11 +184,14 @@ Target moves (later sweep wave): `components/settings/panes/agents/**` + `hooks/
 
 ## Proof
 
-- Unit: `lib/domain/settings` (17), `components/settings/panes/agents/harness`
-  (11), `lib/domain/agents` (12) test files;
+- Unit: `lib/domain/settings` (17), `lib/domain/preferences/settings-export.test.ts`,
+  `components/settings/panes/GeneralPane.test.tsx`,
+  `components/settings/panes/agents/harness` (11), `lib/domain/agents` (12) test files;
   [SettingsSidebar.test.tsx](../../../apps/packages/product-client/src/components/settings/sidebar/SettingsSidebar.test.tsx)
   pins the visible group headings (a cull that empties a group must update
   it — see #2218). `pnpm --filter @proliferate/product-client test`.
+- Native: `cargo test -p proliferate settings_export` pins bounded reads,
+  writes, and suggested file names.
 - Appearance scaling gate: `python3 scripts/check_appearance_scaling.py`
   (CI "Repo shape checks").
 - Auth-flow integration (server side of the same contracts):
