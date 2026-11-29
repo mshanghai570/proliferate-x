@@ -23,8 +23,8 @@ pub enum InstallError {
     Package(#[from] PackageError),
     #[error("package is not eligible for installation: {0}")]
     Manifest(#[from] ManifestError),
-    #[error("a declared contribution resource is missing or is not a regular file")]
-    MissingResource,
+    #[error("declared contribution resource {0:?} is not a regular file")]
+    InvalidResource(PathBuf),
     #[error("package receipt could not be serialized: {0}")]
     Receipt(#[from] serde_json::Error),
 }
@@ -41,9 +41,13 @@ pub fn install_local_vsix(
     let directory_name = expected.directory_name()?;
     let staged = StagedVsix::prepare(archive, runtime_home, expected_sha256)?;
     let resources = inspect_install_manifest(staged.manifest(), expected)?;
+    // No contribution loader exists here, so an upstream package that names a
+    // file it did not ship still installs: its other declared data remains
+    // available and nothing reads the missing path. A present resource must
+    // remain a regular file, never a directory or a symlink.
     for resource in resources {
-        if !staged.resource_is_file(&resource) {
-            return Err(InstallError::MissingResource);
+        if !staged.resource_is_safe(&resource) {
+            return Err(InstallError::InvalidResource(resource));
         }
     }
     let receipt = PackageReceipt {

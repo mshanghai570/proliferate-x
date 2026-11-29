@@ -42,6 +42,31 @@ export interface AgentAuthStateHarness {
   sources: AgentAuthStateSource[];
 }
 
+/** A runtime-local OpenCode provider key. Credentials are write-only. */
+export interface LocalApiKeySummary {
+  id: string;
+  providerId: string;
+  envVarName: string;
+  enabled: boolean;
+  redactedHint: string;
+}
+
+export interface LocalApiKeysResponse {
+  keys: LocalApiKeySummary[];
+  encryptionAvailable: boolean;
+  managedAuthActive: boolean;
+}
+
+export interface CreateLocalApiKeyRequest {
+  providerId: string;
+  envVarName: string;
+  value: string;
+}
+
+export interface SetLocalApiKeyEnabledRequest {
+  enabled: boolean;
+}
+
 /** The whole state.json v2 document (`route_auth/state.rs::AgentAuthState`). */
 export interface AgentAuthStateDocument {
   version: number;

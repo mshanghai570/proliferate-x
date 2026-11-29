@@ -173,6 +173,37 @@ async fn install_route_fetches_verifies_and_registers_registry_package() {
 }
 
 #[tokio::test]
+async fn install_route_admits_dependency_and_extension_pack_metadata() {
+    let _lock = test_support::lock_env().await;
+    let _bearer = test_support::set_bearer_token_env(Some("extension-test-token"));
+    let _key = test_support::set_data_key_env(None);
+    let home = TestDirectory::new();
+    let mut state = state(&home);
+    let mut themed = manifest("1.0.0");
+    themed["extensionDependencies"] = serde_json::json!(["example.other"]);
+    themed["extensionPack"] = serde_json::json!(["example.other"]);
+    themed["main"] = serde_json::json!("./extension.js");
+    let (archive_path, _) = archive(&home.0, &themed, "extension/themes/demo.json");
+    let bytes = std::fs::read(&archive_path).unwrap();
+    state.extension_registry_base_url = serve(standard_routes(
+        format!("{}  demo.vsix\n", hex_sha256(&bytes)),
+        &bytes,
+    ));
+    let manager = ExtensionManager::new(state.db.clone(), home.0.clone());
+    let router = build_router(state);
+    let response = router
+        .oneshot(install_request(serde_json::json!({
+            "namespace": "example",
+            "name": "demo",
+            "version": "1.0.0",
+        })))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::CREATED);
+    assert_eq!(manager.list().unwrap().len(), 1);
+}
+
+#[tokio::test]
 async fn install_route_reports_registry_miss_without_registering() {
     let _lock = test_support::lock_env().await;
     let _bearer = test_support::set_bearer_token_env(Some("extension-test-token"));
@@ -197,15 +228,16 @@ async fn install_route_reports_registry_miss_without_registering() {
 }
 
 #[tokio::test]
-async fn install_route_reports_unsupported_package_as_conflict() {
+async fn install_route_reports_code_only_package_as_conflict() {
     let _lock = test_support::lock_env().await;
     let _bearer = test_support::set_bearer_token_env(Some("extension-test-token"));
     let _key = test_support::set_data_key_env(None);
     let home = TestDirectory::new();
     let mut state = state(&home);
-    let mut executable = manifest("1.0.0");
-    executable["main"] = serde_json::json!("./extension.js");
-    let (archive_path, _) = archive(&home.0, &executable, "extension/themes/demo.json");
+    let mut code_only = manifest("1.0.0");
+    code_only["main"] = serde_json::json!("./extension.js");
+    code_only["contributes"] = serde_json::json!({"commands": [{"command": "demo.run"}]});
+    let (archive_path, _) = archive(&home.0, &code_only, "extension/themes/demo.json");
     let bytes = std::fs::read(&archive_path).unwrap();
     state.extension_registry_base_url = serve(standard_routes(
         format!("{}  demo.vsix\n", hex_sha256(&bytes)),
@@ -221,8 +253,8 @@ async fn install_route_reports_unsupported_package_as_conflict() {
         })))
         .await
         .unwrap();
-    // Declarative-only installs make this a settled answer, not a retryable
-    // runtime fault.
+    // A package with no declarative contribution is a settled answer, not a
+    // retryable runtime fault.
     assert_eq!(response.status(), StatusCode::CONFLICT);
     let bytes = to_bytes(response.into_body(), 1024 * 1024).await.unwrap();
     let text = String::from_utf8_lossy(&bytes);
@@ -275,6 +307,89 @@ async fn install_route_rejects_an_unsafe_archive_as_conflict() {
     let bytes = to_bytes(response.into_body(), 1024 * 1024).await.unwrap();
     let text = String::from_utf8_lossy(&bytes);
     assert!(text.contains("EXTENSION_PACKAGE_REJECTED"), "{text}");
+    assert!(manager.list().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn install_route_admits_a_package_with_an_unshipped_declared_resource() {
+    let _lock = test_support::lock_env().await;
+    let _bearer = test_support::set_bearer_token_env(Some("extension-test-token"));
+    let _key = test_support::set_data_key_env(None);
+    let home = TestDirectory::new();
+    let mut state = state(&home);
+    // The Swift language package declares a tutorial configuration file its
+    // VSIX does not ship. Nothing reads declared resources here, so installing
+    // the package must still succeed.
+    let mut raw = manifest("1.0.0");
+    raw["contributes"]["languages"] = serde_json::json!([{
+        "id": "tutorial",
+        "configuration": "./tutorial.language-configuration.json",
+    }]);
+    let (path, digest) = archive(&home.0, &raw, "extension/themes/demo.json");
+    let bytes = std::fs::read(&path).unwrap();
+    assert_eq!(digest, hex_sha256(&bytes));
+    state.extension_registry_base_url =
+        serve(standard_routes(format!("{}  demo.vsix\n", digest), &bytes));
+    let manager = ExtensionManager::new(state.db.clone(), home.0.clone());
+    let router = build_router(state);
+    let response = router
+        .oneshot(install_request(serde_json::json!({
+            "namespace": "example",
+            "name": "demo",
+            "version": "1.0.0",
+        })))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::CREATED);
+    assert_eq!(manager.list().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn install_route_reports_a_non_regular_resource_as_a_package_fault() {
+    use std::io::Write;
+    use zip::write::SimpleFileOptions;
+    use zip::{CompressionMethod, ZipWriter};
+
+    let _lock = test_support::lock_env().await;
+    let _bearer = test_support::set_bearer_token_env(Some("extension-test-token"));
+    let _key = test_support::set_data_key_env(None);
+    let home = TestDirectory::new();
+    let mut state = state(&home);
+    let path = home.0.join("directory-resource.vsix");
+    let mut writer = ZipWriter::new(std::fs::File::create(&path).unwrap());
+    let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+    writer
+        .start_file("extension/package.json", options)
+        .unwrap();
+    writer
+        .write_all(&serde_json::to_vec(&manifest("1.0.0")).unwrap())
+        .unwrap();
+    writer
+        .start_file("extension/themes/demo.json/", options)
+        .unwrap();
+    writer.finish().unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    state.extension_registry_base_url = serve(standard_routes(
+        format!("{}  demo.vsix\n", hex_sha256(&bytes)),
+        &bytes,
+    ));
+    let manager = ExtensionManager::new(state.db.clone(), home.0.clone());
+    let router = build_router(state);
+    let response = router
+        .oneshot(install_request(serde_json::json!({
+            "namespace": "example",
+            "name": "demo",
+            "version": "1.0.0",
+        })))
+        .await
+        .unwrap();
+    // A declared path occupied by a directory is a settled answer about that
+    // package, not a retryable runtime fault.
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+    let bytes = to_bytes(response.into_body(), 1024 * 1024).await.unwrap();
+    let text = String::from_utf8_lossy(&bytes);
+    assert!(text.contains("EXTENSION_PACKAGE_REJECTED"), "{text}");
+    assert!(!text.contains("EXTENSION_MANAGEMENT_FAILED"), "{text}");
     assert!(manager.list().unwrap().is_empty());
 }
 

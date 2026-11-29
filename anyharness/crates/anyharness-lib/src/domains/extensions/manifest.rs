@@ -16,12 +16,10 @@ pub enum ManifestError {
     InvalidIdentity,
     #[error("manifest publisher, name, or version does not match the requested package")]
     IdentityMismatch,
-    #[error("Node and browser extension entrypoints are not supported")]
-    ExecutableUnsupported,
-    #[error("extension dependencies and extension packs are not supported by this installer")]
-    DependenciesUnsupported,
-    #[error("unsupported contribution: {0}")]
-    UnsupportedContribution(String),
+    #[error(
+        "this extension declares no supported contribution; themes, icon themes, grammars, snippets, and language declarations can be installed, and extension code is never executed"
+    )]
+    NoSupportedContributions,
     #[error("manifest contributions are missing or malformed")]
     InvalidContributions,
     #[error("contribution resource paths must stay inside the extension directory")]
@@ -91,36 +89,47 @@ pub fn inspect_install_manifest(
     expected: &ExtensionPackageIdentity,
 ) -> Result<Vec<PathBuf>, ManifestError> {
     expected.directory_name()?;
-    if raw.get("publisher").and_then(Value::as_str) != Some(expected.namespace.as_str())
-        || raw.get("name").and_then(Value::as_str) != Some(expected.name.as_str())
+    // Registry identifiers are case-insensitive and the registry's own casing
+    // need not match the manifest's: Open VSX lists `golang.Go` for a package
+    // whose manifest says `golang`/`go`, and `devsense` for a manifest that
+    // says `DEVSENSE`. Compare publisher and name without regard to ASCII case,
+    // and keep the version exact because versions are not case-insensitive.
+    let matches = |key: &str, expected: &str| {
+        raw.get(key)
+            .and_then(Value::as_str)
+            .is_some_and(|value| value.eq_ignore_ascii_case(expected))
+    };
+    if !matches("publisher", &expected.namespace)
+        || !matches("name", &expected.name)
         || raw.get("version").and_then(Value::as_str) != Some(expected.version.as_str())
     {
         return Err(ManifestError::IdentityMismatch);
     }
-    if raw.get("main").is_some() || raw.get("browser").is_some() {
-        return Err(ManifestError::ExecutableUnsupported);
-    }
-    for key in ["extensionDependencies", "extensionPack"] {
-        if let Some(value) = raw.get(key) {
-            if !value.as_array().is_some_and(Vec::is_empty) {
-                return Err(ManifestError::DependenciesUnsupported);
-            }
-        }
-    }
-    let contributions = raw
-        .get("contributes")
-        .and_then(Value::as_object)
-        .filter(|c| !c.is_empty())
-        .ok_or(ManifestError::InvalidContributions)?;
+    // `extensionDependencies` and `extensionPack` name other packages an
+    // extension host would load first. This runtime has no extension host, so
+    // the installer treats both as metadata: a package installs the declarative
+    // contributions it carries itself, and a pack that carries none is refused
+    // below for that reason alone.
+    let contributions = match raw.get("contributes") {
+        Some(Value::Object(contributions)) => contributions,
+        Some(_) => return Err(ManifestError::InvalidContributions),
+        None => return Err(ManifestError::NoSupportedContributions),
+    };
     let mut resources = Vec::new();
+    let mut supported = 0usize;
     for (key, value) in contributions {
-        let optional_path = key == "languages";
+        // `main`, `browser`, and code-backed contributions (commands, menus,
+        // configuration, ...) describe an extension host this runtime does not
+        // have. They are inert package metadata: the installer admits the
+        // declarative contributions beside them and never loads or runs code.
         if !matches!(
             key.as_str(),
             "themes" | "iconThemes" | "productIconThemes" | "grammars" | "snippets" | "languages"
         ) {
-            return Err(ManifestError::UnsupportedContribution(key.clone()));
+            continue;
         }
+        let optional_path = key == "languages";
+        supported += 1;
         let entries = value
             .as_array()
             .filter(|a| !a.is_empty())
@@ -148,6 +157,9 @@ pub fn inspect_install_manifest(
                 _ => return Err(ManifestError::InvalidResourcePath),
             }
         }
+    }
+    if supported == 0 {
+        return Err(ManifestError::NoSupportedContributions);
     }
     Ok(resources)
 }

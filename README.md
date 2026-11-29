@@ -95,11 +95,17 @@ Open VSX discovery, package installation, inventory, and removal. Registry
 requests use browser-managed caching without custom headers, allowing the
 macOS webview to access the public registry under its CORS policy. Open a
 package's details to read its **About**, **Changelog**, **Versions**, and
-**Capabilities** tabs; **Discover** and **Installed** switch the list. Extension themes are not extracted:
-there are no **Installed → App color themes** or **Installed → Syntax themes**
-actions, and syntax colors are not imported from packages. Theme includes and
-executable extensions are unsupported. Extension code does not activate in the
-editor. Set
+**Capabilities** tabs; **Discover** and **Installed** switch the list. A package
+that publishes themes, icon themes, grammars, snippets, or language
+declarations installs even when its manifest also declares a Node/browser
+entrypoint, code-backed contributions such as commands and configuration, or
+extension dependencies and an extension pack; none of those declarations are
+loaded or resolved. A package that declares no supported contribution of its
+own is refused. A declared data file the publisher left out of its archive is
+tolerated because nothing here reads those files; a declared path occupied by
+a directory or symlink is still refused. Extension themes are not extracted: there are no **Installed → App color themes** or **Installed → Syntax themes**
+actions, and syntax colors are not imported from packages. Theme includes are
+unsupported, and extension code does not activate in the editor. Set
 `VITE_EXTENSION_MARKETPLACE=0` when building Desktop to hide the preview.
 
 OpenAI-compatible providers add models to local OpenCode sessions through the

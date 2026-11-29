@@ -114,39 +114,82 @@ fn rejects_manifest_identity_mismatch_without_publishing() {
 }
 
 #[test]
-fn blocks_declared_node_and_browser_entrypoints() {
+fn admits_registry_casing_that_differs_from_the_manifest() {
+    // Open VSX lists `golang.Go` for a manifest that says `golang`/`go`, and
+    // `devsense` for a manifest that says `DEVSENSE`.
+    let raw = manifest("1.0.0");
+    let registry_casing = ExtensionPackageIdentity {
+        namespace: "Example".into(),
+        name: "DEMO".into(),
+        version: "1.0.0".into(),
+    };
+    assert_eq!(
+        inspect_install_manifest(&raw, &registry_casing).unwrap(),
+        vec![PathBuf::from("themes/demo.json")]
+    );
+    let other_publisher = ExtensionPackageIdentity {
+        namespace: "other".into(),
+        name: "demo".into(),
+        version: "1.0.0".into(),
+    };
+    assert!(matches!(
+        inspect_install_manifest(&raw, &other_publisher),
+        Err(ManifestError::IdentityMismatch)
+    ));
+}
+
+#[test]
+fn admits_declared_node_and_browser_entrypoints_without_loading_code() {
     for entrypoint in ["main", "browser"] {
         let root = TestDirectory::new();
         let mut raw = manifest("1.0.0");
         raw[entrypoint] = json!("./extension.js");
-        let (archive, digest) = archive(&root.0, &raw, "extension/themes/demo.json");
-        assert!(matches!(
-            install_local_vsix(&root.0, &archive, &identity("1.0.0"), &digest),
-            Err(InstallError::Manifest(ManifestError::ExecutableUnsupported))
-        ));
-        assert_eq!(
-            fs::read_dir(root.0.join("extensions/packages"))
-                .unwrap()
-                .count(),
-            0
-        );
+        raw["contributes"]["commands"] = json!([{"command": "demo.run", "title": "Demo"}]);
+        let (path, digest) = archive(&root.0, &raw, "extension/themes/demo.json");
+        let installed = install_local_vsix(&root.0, &path, &identity("1.0.0"), &digest).unwrap();
+        assert!(installed
+            .directory
+            .join("extension/themes/demo.json")
+            .exists());
     }
 }
 
 #[test]
-fn blocks_dependencies_and_unsupported_contributions() {
+fn admits_dependency_and_extension_pack_metadata_beside_declarative_contributions() {
     let mut raw = manifest("1.0.0");
     raw["extensionDependencies"] = json!(["example.other"]);
+    raw["extensionPack"] = json!(["example.other"]);
+    assert_eq!(
+        inspect_install_manifest(&raw, &identity("1.0.0")).unwrap(),
+        vec![PathBuf::from("themes/demo.json")]
+    );
+}
+
+#[test]
+fn reports_a_package_without_its_own_supported_contributions() {
+    let mut raw = manifest("1.0.0");
+    raw["contributes"] = json!({});
     assert!(matches!(
         inspect_install_manifest(&raw, &identity("1.0.0")),
-        Err(ManifestError::DependenciesUnsupported)
+        Err(ManifestError::NoSupportedContributions)
     ));
-    raw.as_object_mut().unwrap().remove("extensionDependencies");
-    raw["contributes"]["commands"] = json!([{"command":"demo.run"}]);
+    raw["contributes"] = json!({"commands": [{"command": "demo.run"}]});
     assert!(matches!(
         inspect_install_manifest(&raw, &identity("1.0.0")),
-        Err(ManifestError::UnsupportedContribution(_))
+        Err(ManifestError::NoSupportedContributions)
     ));
+    let mut pack = manifest("1.0.0");
+    pack.as_object_mut().unwrap().remove("contributes");
+    pack["extensionPack"] = json!(["example.other"]);
+    assert!(matches!(
+        inspect_install_manifest(&pack, &identity("1.0.0")),
+        Err(ManifestError::NoSupportedContributions)
+    ));
+    raw["contributes"]["themes"] = json!([{"label": "Demo", "path": "./themes/demo.json"}]);
+    assert_eq!(
+        inspect_install_manifest(&raw, &identity("1.0.0")).unwrap(),
+        vec![PathBuf::from("themes/demo.json")]
+    );
 }
 
 #[test]
@@ -172,12 +215,50 @@ fn blocks_invalid_manifest_resource_paths() {
 }
 
 #[test]
-fn refuses_missing_declared_resources() {
+fn installs_a_package_whose_manifest_names_an_unshipped_resource() {
+    // swiftlang.swift-vscode 2.19.20261118 declares a language configuration
+    // file its VSIX does not contain. This runtime reads no declared
+    // resources, so an upstream omission must not make the package unusable.
     let root = TestDirectory::new();
-    let (archive, digest) = archive(&root.0, &manifest("1.0.0"), "extension/other.json");
+    let mut raw = manifest("1.0.0");
+    raw["contributes"]["languages"] = json!([{
+        "id": "tutorial",
+        "configuration": "./tutorial.language-configuration.json",
+    }]);
+    let (archive_path, digest) = archive(&root.0, &raw, "extension/themes/demo.json");
+    let installed =
+        install_local_vsix(&root.0, &archive_path, &identity("1.0.0"), &digest).unwrap();
+    assert!(installed
+        .directory
+        .join("extension/themes/demo.json")
+        .is_file());
+    assert!(!installed
+        .directory
+        .join("extension/tutorial.language-configuration.json")
+        .exists());
+}
+
+#[test]
+fn refuses_a_declared_resource_that_is_not_a_regular_file() {
+    let root = TestDirectory::new();
+    let path = root.0.join("directory-resource.vsix");
+    let mut writer = ZipWriter::new(File::create(&path).unwrap());
+    let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+    writer
+        .start_file("extension/package.json", options)
+        .unwrap();
+    writer
+        .write_all(&serde_json::to_vec(&manifest("1.0.0")).unwrap())
+        .unwrap();
+    writer
+        .start_file("extension/themes/demo.json/", options)
+        .unwrap();
+    writer.finish().unwrap();
+    let digest = format!("{:x}", Sha256::digest(fs::read(&path).unwrap()));
     assert!(matches!(
-        install_local_vsix(&root.0, &archive, &identity("1.0.0"), &digest),
-        Err(InstallError::MissingResource)
+        install_local_vsix(&root.0, &path, &identity("1.0.0"), &digest),
+        Err(InstallError::InvalidResource(resource))
+            if resource == PathBuf::from("themes/demo.json")
     ));
     assert_eq!(
         fs::read_dir(root.0.join("extensions/packages"))
@@ -193,8 +274,8 @@ fn failed_new_version_preserves_existing_package() {
     let (first, digest) = archive(&root.0, &manifest("1.0.0"), "extension/themes/demo.json");
     let installed = install_local_vsix(&root.0, &first, &identity("1.0.0"), &digest).unwrap();
     let original = fs::read(installed.directory.join("extension/package.json")).unwrap();
-    let (second, digest) = archive(&root.0, &manifest("2.0.0"), "extension/missing.json");
-    assert!(install_local_vsix(&root.0, &second, &identity("2.0.0"), &digest).is_err());
+    let (second, _) = archive(&root.0, &manifest("2.0.0"), "extension/themes/demo.json");
+    assert!(install_local_vsix(&root.0, &second, &identity("2.0.0"), &"0".repeat(64)).is_err());
     assert_eq!(
         fs::read(installed.directory.join("extension/package.json")).unwrap(),
         original

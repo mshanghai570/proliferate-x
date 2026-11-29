@@ -66,9 +66,15 @@ impl PackageDirectory {
         )
     }
 
-    pub fn resource_is_file(&self, name: &str, relative: &Path) -> bool {
-        self.regular_file(name, &Path::new("extension").join(relative))
-            .is_ok()
+    /// Absence is not tampering: a published package can name a contribution
+    /// file its archive never contained. Reject an existing resource that is
+    /// no longer a regular file, including one reached through a symlink.
+    pub fn resource_is_safe(&self, name: &str, relative: &Path) -> bool {
+        match self.regular_file(name, &Path::new("extension").join(relative)) {
+            Ok(_) => true,
+            Err(PackageError::Io(error)) if error.kind() == io::ErrorKind::NotFound => true,
+            Err(_) => false,
+        }
     }
 
     pub fn quarantine(&self, name: &str, removal_id: &str) -> Result<(), PackageError> {

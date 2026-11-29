@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { AgentApiKey } from "@proliferate/cloud-sdk";
 import { Search } from "#product/primitives/icons/core";
 import { Button } from "#product/primitives/Button";
 import { Input } from "#product/primitives/Input";
@@ -16,10 +15,10 @@ interface ProviderPickerModalProps {
   open: boolean;
   onClose: () => void;
   /**
-   * Confirming a provider's inline paste field. Exactly two writes follow
-   * (agent-auth.md §5): a vault `api_key` entry, and one opencode selection row
-   * whose env_var_name is the provider's key-shaped registry env var and whose
-   * provider_hint is the provider id.
+   * Confirming a provider's inline paste field. The caller owns the save: two
+   * writes in hosted mode (vault entry + selection row), one local runtime-vault
+   * write in standalone mode. Both bind the key to the provider's key-shaped
+   * registry env var.
    */
   onSubmit: (provider: ProviderRegistryEntry, apiKeyValue: string) => void;
   /** Unbinds a configured provider's selection row. */
@@ -32,8 +31,8 @@ interface ProviderPickerModalProps {
    * Replace) rather than as a fresh add.
    */
   boundEnvVarNames?: readonly string[];
-  /** Vault keys by id, for the configured rows' redacted hints. */
-  keysById?: ReadonlyMap<string, AgentApiKey>;
+  /** Vault keys (hosted or local) by id, for configured rows' redacted hints. */
+  keysById?: ReadonlyMap<string, { redactedHint?: string | null }>;
   /** Bound selection rows' key ids by env var, to resolve the hint. */
   rowKeyIdsByEnvVar?: ReadonlyMap<string, string>;
   submitting?: boolean;

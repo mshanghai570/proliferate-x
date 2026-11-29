@@ -20,6 +20,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/agent-auth/local-api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_local_api_keys"];
+        put?: never;
+        post: operations["create_local_api_key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/agent-auth/local-api-keys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["remove_local_api_key"];
+        options?: never;
+        head?: never;
+        patch: operations["set_local_api_key_enabled"];
+        trace?: never;
+    };
     "/v1/agent-auth/native-bridge": {
         parameters: {
             query?: never;
@@ -3054,6 +3086,15 @@ export interface components {
             thread: components["schemas"]["CoworkThread"];
             workspace: components["schemas"]["Workspace"];
         };
+        /**
+         * @description A built-in provider's API key saved in the runtime-local encrypted vault.
+         *     `value` is write-only: it is never returned by any read endpoint.
+         */
+        CreateLocalApiKeyRequest: {
+            envVarName: string;
+            providerId: string;
+            value: string;
+        };
         CreateMcpServerRequest: {
             config: components["schemas"]["McpServerConfig"];
             description?: string | null;
@@ -3721,6 +3762,18 @@ export interface components {
         ListWorkspaceFilesResponse: {
             directoryPath: string;
             entries: components["schemas"]["WorkspaceFileEntry"][];
+        };
+        LocalApiKeySummary: {
+            enabled: boolean;
+            envVarName: string;
+            id: string;
+            providerId: string;
+            redactedHint: string;
+        };
+        LocalApiKeysResponse: {
+            encryptionAvailable: boolean;
+            keys: components["schemas"]["LocalApiKeySummary"][];
+            managedAuthActive: boolean;
         };
         LoginCommand: {
             args: string[];
@@ -5291,6 +5344,9 @@ export interface components {
             children: components["schemas"]["SubagentRosterEntry"][];
             parent: components["schemas"]["AgentOperationsAgent"];
         };
+        SetLocalApiKeyEnabledRequest: {
+            enabled: boolean;
+        };
         SetMcpServerEnabledRequest: boolean | components["schemas"]["McpServerRepositoryOverride"];
         /** @description Request payload for changing a single live session config option. */
         SetSessionConfigOptionRequest: {
@@ -6070,6 +6126,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    list_local_api_keys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalApiKeysResponse"];
+                };
+            };
+        };
+    };
+    create_local_api_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLocalApiKeyRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalApiKeySummary"];
+                };
+            };
+        };
+    };
+    remove_local_api_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    set_local_api_key_enabled: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetLocalApiKeyEnabledRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalApiKeySummary"];
                 };
             };
         };

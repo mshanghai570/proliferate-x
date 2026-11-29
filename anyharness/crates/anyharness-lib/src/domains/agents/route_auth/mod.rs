@@ -224,12 +224,21 @@ pub(crate) fn resolve_profile_for_launch(
     state: Option<&AgentAuthState>,
     harness_kind: &str,
 ) -> Result<AgentRuntimeAuthProfile, RouteAuthError> {
-    resolve_profile_bridged(
+    let managed = resolve_profile_bridged(
         state,
         harness_kind,
         ABSENT_HARNESS_POLICY,
         native_bridge::launch_native_grant(runtime_home, harness_kind),
-    )
+    )?;
+    // The standalone desktop has a runtime-local encrypted key vault for
+    // OpenCode's built-in providers. It only fills an absent managed slot —
+    // a matching applied document always wins, including an unsatisfiable one.
+    if harness_kind == "opencode" && matches!(managed, AgentRuntimeAuthProfile::Native) {
+        if let Some(local) = super::local_api_keys::launch_profile(runtime_home)? {
+            return Ok(local);
+        }
+    }
+    Ok(managed)
 }
 
 /// Resolve the auth profile that a launch will actually use, including the

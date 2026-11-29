@@ -164,6 +164,12 @@ fn map_error(error: ManagementError) -> ApiError {
         | ManagementError::Install(InstallError::Package(PackageError::Vsix(error))) => {
             ApiError::conflict(error.to_string(), "EXTENSION_PACKAGE_REJECTED")
         }
+        // A declared resource that is present but not a regular file is a
+        // settled answer about that package, not a connection fault: report
+        // the reason instead of sending the caller to retry.
+        ManagementError::Install(error @ InstallError::InvalidResource(_)) => {
+            ApiError::conflict(error.to_string(), "EXTENSION_PACKAGE_REJECTED")
+        }
         other => unavailable_caused(&other),
     }
 }

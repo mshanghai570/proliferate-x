@@ -30,6 +30,115 @@
         }
       }
     },
+    "/v1/agent-auth/local-api-keys": {
+      "get": {
+        "tags": [
+          "agent-auth"
+        ],
+        "operationId": "list_local_api_keys",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalApiKeysResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "agent-auth"
+        ],
+        "operationId": "create_local_api_key",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLocalApiKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalApiKeySummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agent-auth/local-api-keys/{id}": {
+      "delete": {
+        "tags": [
+          "agent-auth"
+        ],
+        "operationId": "remove_local_api_key",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "agent-auth"
+        ],
+        "operationId": "set_local_api_key_enabled",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetLocalApiKeyEnabledRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalApiKeySummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/agent-auth/native-bridge": {
       "get": {
         "tags": [
@@ -11087,6 +11196,27 @@
           }
         }
       },
+      "CreateLocalApiKeyRequest": {
+        "type": "object",
+        "description": "A built-in provider's API key saved in the runtime-local encrypted vault.\n`value` is write-only: it is never returned by any read endpoint.",
+        "required": [
+          "providerId",
+          "envVarName",
+          "value"
+        ],
+        "properties": {
+          "envVarName": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateMcpServerRequest": {
         "type": "object",
         "required": [
@@ -13758,6 +13888,57 @@
             }
           }
         }
+      },
+      "LocalApiKeySummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "providerId",
+          "envVarName",
+          "enabled",
+          "redactedHint"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "envVarName": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "providerId": {
+            "type": "string"
+          },
+          "redactedHint": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LocalApiKeysResponse": {
+        "type": "object",
+        "required": [
+          "keys",
+          "encryptionAvailable",
+          "managedAuthActive"
+        ],
+        "properties": {
+          "encryptionAvailable": {
+            "type": "boolean"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocalApiKeySummary"
+            }
+          },
+          "managedAuthActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "LoginCommand": {
         "type": "object",
@@ -20186,6 +20367,18 @@
             "$ref": "#/components/schemas/AgentOperationsAgent"
           }
         }
+      },
+      "SetLocalApiKeyEnabledRequest": {
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
       },
       "SetMcpServerEnabledRequest": {
         "oneOf": [

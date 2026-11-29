@@ -21,7 +21,7 @@ use crate::persistence::Db;
 const PROBE_TIMEOUT: Duration = Duration::from_secs(12);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(4);
 const MAX_RESPONSE_BYTES: usize = 1_048_576;
-const MAX_LINE_BYTES: usize = 65_536;
+const MAX_LINE_BYTES: usize = MAX_RESPONSE_BYTES;
 const PROTOCOL_VERSION: &str = "2025-06-18";
 
 type Outcome = (bool, Option<usize>, Option<McpServerProbeFailureCode>);
@@ -441,6 +441,29 @@ mod tests {
                 .and_then(Value::as_array)
                 .map(|tools| tools.len()),
             Some(1)
+        );
+    }
+
+    #[tokio::test]
+    async fn read_json_response_accepts_large_tool_list_line() {
+        let tool_name = "x".repeat(120_000);
+        let value = json!({
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": { "tools": [{ "name": tool_name }] },
+        });
+        let mut line = serde_json::to_string(&value).expect("serialize response");
+        line.push('\n');
+        let mut reader = BufReader::new(line.as_bytes()).lines();
+
+        let parsed = read_json_response(&mut reader, 2)
+            .await
+            .expect("large tools/list response");
+        assert_eq!(
+            parsed.expect("parsed")["result"]["tools"][0]["name"]
+                .as_str()
+                .map(str::len),
+            Some(120_000)
         );
     }
 

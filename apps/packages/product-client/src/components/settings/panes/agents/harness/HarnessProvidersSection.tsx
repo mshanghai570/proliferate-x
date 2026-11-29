@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { useCreateAgentApiKey, useRevokeAgentApiKey } from "@proliferate/cloud-sdk-react";
 import { Button } from "#product/primitives/Button";
 import { IconTile } from "#product/primitives/IconTile";
@@ -20,6 +20,34 @@ import {
 } from "#product/components/settings/panes/agents/harness/HarnessAuthEvidenceBadge";
 import { isFeatureEnabled } from "#product/config/feature-flags";
 import { CustomProvidersSection } from "#product/components/settings/panes/agents/harness/CustomProvidersSection";
+import { useLocalApiKeysAccess } from "#product/hooks/access/anyharness/use-local-api-keys";
+
+type LocalAccess = ReturnType<typeof useLocalApiKeysAccess>;
+
+function usesLocalKeys(editor: HarnessAuthEditorApi): boolean {
+  return editor.surface === "local" && !editor.authReady;
+}
+
+/**
+ * The hosted vault needs a signed-in user and a reachable control plane. A
+ * standalone desktop has neither, so its OpenCode keys are kept in the
+ * runtime-local encrypted vault instead. The gate keeps runtime-context hooks
+ * out of the hosted render path.
+ */
+export function HarnessProvidersSection({ editor }: { editor: HarnessAuthEditorApi }) {
+  if (usesLocalKeys(editor)) {
+    return (
+      <LocalApiKeysGate>
+        {(localAccess) => <ProvidersSectionContent editor={editor} localAccess={localAccess} />}
+      </LocalApiKeysGate>
+    );
+  }
+  return <ProvidersSectionContent editor={editor} />;
+}
+
+function LocalApiKeysGate({ children }: { children: (access: LocalAccess) => ReactNode }) {
+  return <>{children(useLocalApiKeysAccess())}</>;
+}
 
 // Lazy: the modal pulls in the vendored provider-logo asset map (170+ marks),
 // which must never reach the login-path chunk (login JS budget gate,
@@ -37,10 +65,12 @@ const ProviderPickerModal = lazy(async () => ({
  * opens the management modal. OpenCode's own CLI logins always apply alongside
  * these keys, so the quiet line says exactly that.
  */
-export function HarnessProvidersSection({
+function ProvidersSectionContent({
   editor,
+  localAccess,
 }: {
   editor: HarnessAuthEditorApi;
+  localAccess?: LocalAccess;
 }) {
   const [modalOpen, setModalOpen] = useState(false);
   // The Configure trigger, not the modal, is the Class B loading treatment
@@ -68,9 +98,18 @@ export function HarnessProvidersSection({
   const createKey = useCreateAgentApiKey();
   const revokeKey = useRevokeAgentApiKey();
 
-  const rows = editor.editorState.rows.filter(
-    (row): row is typeof row & { envVarName: string } => row.apiKeyId !== null && row.envVarName !== null,
-  );
+  const localKeys = localAccess?.query.data?.keys ?? [];
+  const rows = localAccess
+    ? localKeys.map((key) => ({
+        uid: key.id,
+        apiKeyId: key.id,
+        envVarName: key.envVarName,
+        providerHint: key.providerId,
+        enabled: key.enabled,
+      }))
+    : editor.editorState.rows.filter(
+        (row): row is typeof row & { envVarName: string } => row.apiKeyId !== null && row.envVarName !== null,
+      );
   // Resolve each bound row back to its registry provider (by hint, else by the
   // env var) so the summary tiles can show the provider's mark.
   const configured = rows
@@ -93,22 +132,29 @@ export function HarnessProvidersSection({
     : "opencode:cli";
 
   const status = deriveProvidersStatus();
-  const refreshing = editor.apiKeysQuery.isFetching || editor.selectionsQuery.isFetching;
+  const refreshing = localAccess
+    ? localAccess.query.isFetching
+    : editor.apiKeysQuery.isFetching || editor.selectionsQuery.isFetching;
   // Flag-ON (ADR agent-auth rung 6): opencode's badge reads the runtime's
   // derived authState, killing deriveProvidersStatus's unconditional green.
   const evidenceOn = isFeatureEnabled("agentAuthEvidencePanes");
   const authState = evidenceOn ? editor.localAgent?.authState ?? null : null;
   function handleRefresh() {
+    if (localAccess) {
+      void localAccess.query.refetch();
+      return;
+    }
     void editor.apiKeysQuery.refetch();
     void editor.selectionsQuery.refetch();
   }
 
-  // §5's two writes: a vault api_key entry, then one selection row whose
-  // env_var_name is the provider's key-shaped registry env var and whose
-  // provider_hint is the provider id (display-only). Not atomic: if the
-  // selection PUT is rejected, the just-created vault key is revoked (nothing
-  // references it) and the error renders inline — a failed save never leaves
-  // an orphaned key or a row that looks wired.
+  // Hosted mode performs §5's two writes: a vault api_key entry, then one
+  // selection row whose env_var_name is the provider's key-shaped registry env
+  // var and whose provider_hint is the provider id (display-only). Not atomic:
+  // if the selection PUT is rejected, the just-created vault key is revoked
+  // (nothing references it) and the error renders inline — a failed save never
+  // leaves an orphaned key or a row that looks wired. Local mode owns both the
+  // secret and its env-var binding in one runtime-vault write.
   function handleProviderSubmit(provider: ProviderRegistryEntry, value: string) {
     const envVarName = getProviderSecretEnvVar(provider);
     if (envVarName === null) {
@@ -118,6 +164,20 @@ export function HarnessProvidersSection({
       return;
     }
     setProviderError(null);
+    if (localAccess) {
+      // One write: the runtime vault owns both the secret and its binding to
+      // this provider's env var. Nothing is sent to the hosted control plane.
+      localAccess.create.mutate(
+        { providerId: provider.id, envVarName, value },
+        {
+          onSuccess: () => setProviderError(null),
+          onError: (error) => {
+            setProviderError(error.message || HARNESS_PANE_COPY.addApiKeyError);
+          },
+        },
+      );
+      return;
+    }
     createKey.mutate(
       { title: `${provider.displayName} API key`, value, kind: "api_key" },
       {
@@ -147,6 +207,19 @@ export function HarnessProvidersSection({
         ? undefined
         : rows.find((row) => row.envVarName === envVarName));
     if (!target) return;
+    if (localAccess) {
+      if (target.apiKeyId === null) {
+        setProviderError(HARNESS_PANE_COPY.addApiKeyError);
+        return;
+      }
+      localAccess.remove.mutate(target.apiKeyId, {
+        onSuccess: () => setProviderError(null),
+        onError: (error) => {
+          setProviderError(error.message || HARNESS_PANE_COPY.addApiKeyError);
+        },
+      });
+      return;
+    }
     editor.handleRemoveRow(target.uid);
   }
 
@@ -158,6 +231,15 @@ export function HarnessProvidersSection({
       .filter((row) => row.apiKeyId !== null)
       .map((row) => [row.envVarName, row.apiKeyId as string]),
   );
+  const keyHintsById = new Map<string, { redactedHint?: string | null }>(
+    localAccess
+      ? localKeys.map((key) => [key.id, { redactedHint: key.redactedHint }])
+      : (editor.apiKeysQuery.data ?? []).map((key) => [key.id, key]),
+  );
+  const activeProviderError = providerError
+    ?? (localAccess?.query.isError
+      ? "Could not load local provider keys. Check that the desktop runtime is running."
+      : null);
 
   return (
     <SettingsSection
@@ -267,9 +349,9 @@ export function HarnessProvidersSection({
             {HARNESS_PANE_COPY.providersCliNote}
           </p>
         </div>
-        {!modalOpen && providerError && (
+        {!modalOpen && activeProviderError && (
           <p role="alert" className="text-ui-sm text-destructive">
-            {providerError}
+            {activeProviderError}
           </p>
         )}
       </div>
@@ -288,12 +370,15 @@ export function HarnessProvidersSection({
               .map(({ row }) => row.providerHint)
               .filter((hint): hint is string => typeof hint === "string" && hint.length > 0)}
             boundEnvVarNames={boundEnvVarNames}
-            keysById={new Map(
-              (editor.apiKeysQuery.data ?? []).map((key) => [key.id, key]),
-            )}
+            keysById={keyHintsById}
             rowKeyIdsByEnvVar={rowKeyIdsByEnvVar}
-            submitting={createKey.isPending || editor.busy}
-            error={providerError}
+            submitting={
+              createKey.isPending
+              || localAccess?.create.isPending
+              || localAccess?.remove.isPending
+              || editor.busy
+            }
+            error={activeProviderError}
             onSubmit={handleProviderSubmit}
             onRemove={handleProviderRemove}
           />

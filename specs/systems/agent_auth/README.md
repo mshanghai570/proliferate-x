@@ -6,9 +6,10 @@ The one-sentence contract: **at session launch, the runtime reads one local docu
 
 This spec reads as ground truth for the final system. Every difference from what `main` runs today is collected in the transitional [Delta vs prod](#delta-vs-prod) section at the end, which is deleted when spec and code converge.
 
-The desktop also supports an independent local provider vault
-for OpenCode when no matching managed document is applied. Its encrypted local
-choices never replace managed selections or travel through the courier.
+The desktop also supports an independent runtime-local encrypted vault for
+OpenCode's built-in provider API keys. It applies only when no matching managed
+document is applied. Its encrypted local choices never replace managed
+selections or travel through the courier.
 
 Desktop Settings keeps local provider-CLI login and readiness refresh available
 without a product account or reachable control plane. Single-source harnesses
@@ -25,7 +26,7 @@ configuration still require the auth plane.
 | Leg | Code |
 | --- | --- |
 | server | `server/agent_auth/` · the agent_auth tables in `db/models/agent_gateway.py` · the agent_auth stores in `db/store/agent_gateway/` · `constants/agent_gateway.py` |
-| runtime | `domains/agent_auth/` — `route_auth/` · `auth/` · `launch_probe/` · `status/` — plus `api/http/agent_auth.rs` |
+| runtime | `domains/agent_auth/` — `route_auth/` · `auth/` · `launch_probe/` · `status/` — plus `domains/agents/local_api_keys/`, `api/http/agent_auth.rs`, and `api/http/local_api_keys.rs` |
 | client | the courier files (`use-local-auth-state-sync.ts`, `local-auth-state.ts`, the sidecar origin line) · the settings auth panes and onboarding auth surfaces (consumers) |
 | data | `fixtures/contracts/agent-auth-state/` (the wire pin) · the generated SDK clients |
 
@@ -101,7 +102,7 @@ Two rules of the road are held by review, not machinery: *couriers carry, never 
 
 ### runtime `agent_auth` — the machine-truth half
 
-- **Owns:** the applied state file, the per-harness status document, the isolated home directories, the login-terminal lifecycle, and the probe engine with every probe's meaning.
+- **Owns:** the applied state file, the per-harness status document, the isolated home directories, the login-terminal lifecycle, the probe engine with every probe's meaning, and the standalone desktop's encrypted local OpenCode provider-key vault.
 - **Doors:**
     - `launch_facts(harness, context)` — the launch answer: env to set, env to strip, files, ready to apply.
         - **One consumer: the session-launch path.** Sessions initiates, harnesses assembles, subagents inherit — one caller wearing three names; the answer is applied last at spawn.
@@ -113,6 +114,8 @@ Two rules of the road are held by review, not machinery: *couriers carry, never 
         - The settings pane's "Authenticate" and the seat-minting affordance are its only callers.
     - `current_server_origin()` / `load_effective_state(runtime_home, origin)` / `state_file_path(runtime_home)` — the effective-state read surface: which server issued the applied document, and where its file lives on disk.
         - **One consumer: `launch_options` (`basis.rs`, `tests.rs`).** The launch-options basis reads the same effective-state seam a launch uses, so its persisted revision never drifts from what a real launch would apply; `tests.rs` also reaches `launch_probe::test_support::snapshot` (test-only).
+    - The local provider-key API — list, create, enable/disable, and remove OpenCode's built-in provider keys for a standalone desktop.
+        - The settings pane is the only caller. Reads return metadata only; credentials are encrypted at rest with the runtime data key and injected at launch.
 - **Consumes:** the applied document (from the courier) · the catalog surface (which harnesses exist, which auth contexts each declares) · the terminal machinery for login flows.
 
 ### the courier — desktop TS
@@ -127,6 +130,25 @@ Two rules of the road are held by review, not machinery: *couriers carry, never 
 - **Owns:** nothing. It renders the status document verbatim and pokes at the right moments.
 - **Doors:** none — this cell only consumes.
 - **Consumes:** `useHarnessStatus(kind)` · `useMethods(kind)` · `useSeatUsage()` · the selections and vault APIs for writes.
+
+### Standalone desktop provider keys
+
+A standalone desktop cannot reach the hosted credential vault, so OpenCode's
+built-in provider keys have their own encrypted store under
+`<runtime_home>/agent-auth/local-api-keys/`. The runtime API
+(`/v1/agent-auth/local-api-keys[/{id}]`) is owner-only: a workspace-identity JWT
+cannot read or write it, and no read response includes a credential. Each key
+is bound to one registry env var (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, …);
+saving a replacement for the same env var swaps the row rather than creating a
+second source.
+
+Managed state keeps precedence. A matching applied profile wins even when its
+sources are unsatisfiable; the local vault is read only for OpenCode when the
+managed slot is absent. Local revisions are negative so they cannot collide
+with the managed document's nonnegative revisions. If the vault exists but
+cannot be decrypted, launch refuses with a plain-words error rather than
+silently dropping the key the user saved. Other harnesses never read this
+vault, and its records never enter the courier or the managed state document.
 
 ## 2 · Data
 

@@ -15,10 +15,10 @@ use super::http::{
         delete_agent_auth_state, dismiss_native_bridge, get_native_bridge, put_agent_auth_state,
     },
     agent_launch_options, agents, ai_providers, auth as http_auth, catalogs, cowork, extensions,
-    files, git, goals, health, hosting, loops, mcp_servers, mobility, plans, processes,
-    product_mcp, replay, repo_roots, reviews, sessions, sessions_config, sessions_events,
-    sessions_fork, sessions_interactions, sessions_lifecycle, sessions_prompt, sessions_resume,
-    skills, subagents, terminals, workflow_runs, workspaces, workspaces_lifecycle,
+    files, git, goals, health, hosting, local_api_keys, loops, mcp_servers, mobility, plans,
+    processes, product_mcp, replay, repo_roots, reviews, sessions, sessions_config,
+    sessions_events, sessions_fork, sessions_interactions, sessions_lifecycle, sessions_prompt,
+    sessions_resume, skills, subagents, terminals, workflow_runs, workspaces, workspaces_lifecycle,
     workspaces_purge, workspaces_restore, workspaces_setup, workspaces_worktrees, worktrees,
 };
 use super::sse::sessions as sse_sessions;
@@ -119,6 +119,14 @@ pub fn build_router(state: AppState) -> Router {
         .route("/auth/revoked-jtis", put(http_auth::push_revoked_jtis))
         .route("/agent-auth/state", put(put_agent_auth_state))
         .route("/agent-auth/state", delete(delete_agent_auth_state))
+        .route(
+            "/agent-auth/local-api-keys",
+            get(local_api_keys::list).post(local_api_keys::create),
+        )
+        .route(
+            "/agent-auth/local-api-keys/{id}",
+            axum::routing::patch(local_api_keys::set_enabled).delete(local_api_keys::remove),
+        )
         .route("/agent-auth/native-bridge", get(get_native_bridge))
         .route(
             "/agent-auth/native-bridge/{kind}",

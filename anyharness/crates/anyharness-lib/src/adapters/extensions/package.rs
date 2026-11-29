@@ -91,15 +91,21 @@ impl StagedVsix {
         &self.payload
     }
 
-    pub fn resource_is_file(&self, relative: &Path) -> bool {
+    /// A declared resource may be absent: registry packages can name files
+    /// they do not ship, and nothing in this runtime loads contributions. A
+    /// resource that is present must be a regular file, never a symlink.
+    pub fn resource_is_safe(&self, relative: &Path) -> bool {
         if relative
             .components()
             .any(|part| !matches!(part, Component::Normal(_)))
         {
             return false;
         }
-        fs::symlink_metadata(self.payload.join("extension").join(relative))
-            .is_ok_and(|m| m.is_file() && !m.file_type().is_symlink())
+        match fs::symlink_metadata(self.payload.join("extension").join(relative)) {
+            Ok(metadata) => metadata.is_file() && !metadata.file_type().is_symlink(),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => true,
+            Err(_) => false,
+        }
     }
 
     pub fn write_receipt(&self, receipt: &serde_json::Value) -> Result<(), PackageError> {

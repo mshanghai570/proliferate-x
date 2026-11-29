@@ -1,9 +1,8 @@
 # Extensions
 
 Owns Open VSX discovery, extension metadata/content access, manifest compatibility
-analysis, local VSIX package materialization, durable registration/removal,
-bounded declared app/syntax color-theme reads, and the VSIX inspection/extraction
-adapter. The
+analysis, local VSIX package materialization, durable registration/removal, and
+the VSIX inspection/extraction adapter. The
 [workspace surface](../workspace-surface/README.md) owns the shared sidebar and
 route shell; [harnesses](../harnesses/README.md) owns agent skills and harness
 installation. IDE extensions and agent skills are separate systems.
@@ -15,9 +14,9 @@ in Proliferate. Desktop includes the discovery preview by default; Web keeps
 it opt-in. The runtime
 library can materialize and register verified local declarative packages, list
 their state, and uninstall selected versions. Typed runtime list/uninstall
-endpoints connect the Installed surface. Desktop can copy bounded core colors
-from declared JSON theme resources into its appearance preference. No general
-contribution loader is connected, and no extension code executes.
+endpoints connect the Installed surface. This build extracts no themes: declared
+resources remain inert package data, no general contribution loader is connected,
+and no extension code executes.
 
 ## Owned state
 
@@ -68,50 +67,26 @@ uninstall completion refreshes the originating scope, even after target changes.
 Returning from registry details preserves the Installed destination and restores
 keyboard focus to its tab. Browsing details does not install or remove a version.
 
-On Desktop, **App color themes** reads declared theme data on demand. A readable
-palette can be copied into the existing imported app color preference; this
-snapshot survives package removal and resets through Appearance. The action
-does not enable an extension host or syntax theme. The authenticated
-`GET /v1/extensions/{namespace}/{name}/{version}/color-themes` endpoint verifies
-registration and package validity under the management lock, then reads at most
-32 declared theme files, each bounded to 1 MiB. It returns only a bounded label,
-normalized light/dark mode, six supported color fields, availability, and a
-truncation flag. Standalone JSON and JSONC themes are supported; includes are
-never followed. The client validates color syntax and text contrast before
-offering the copy action. Queries retain runtime and actor isolation.
-
-On Desktop, **Syntax themes** reads the exact installed version through
-`GET /v1/extensions/{namespace}/{name}/{version}/syntax-themes`. It applies a
-validated preference snapshot containing foreground rules and matching app
-background/text colors. Source views, transcript code blocks, and code diffs use the existing
-syntax highlighter with the imported theme object. Selection survives restart
-and uninstall; Appearance resets syntax independently from app colors. The
-selection applies only in its matching light/dark mode. Markdown uses its grammar
-when imported syntax colors are selected; built-in Markdown rendering is unchanged.
-The same receipt, resource, registration, owner-authentication, and management-lock
-checks as app color reads apply. At most 32 themes, 256 rules per theme, 32 scopes
-per rule (at most 1,024 UTF-8 bytes each), and 32 KiB of UTF-8 scope/color data per theme are admitted. Foreground
-colors must be six-digit hex. Includes, token-file paths, semantic token colors, and font styles are not
-loaded. Theme resource parsing accepts line/block comments, trailing commas,
-and a UTF-8 BOM before validating values with the existing JSON parser. Package
-manifests and receipts remain strict JSON. Syntax application copies only editor
-background/text colors, so optional UI colors with alpha do not block syntax. The client revalidates preferences
-and app-color contrast. Highlight cache accounting includes custom theme data,
-so switching themes cannot bypass its existing memory budget. Theme data never
-executes code or registers additional editor APIs.
+On Desktop, installed packages remain inactive. This build exposes no **App color
+themes** or **Syntax themes** action and no theme-read endpoints; declared theme
+resources are materialized but never parsed or applied. Appearance is owned only
+by its existing settings surface.
 
 The blocking library entrypoint
 [install_local_vsix](../../../anyharness/crates/anyharness-lib/src/domains/extensions/installer.rs)
 accepts the trusted runtime home, local archive path, requested namespace/name/
 version, and a required SHA-256. It validates and snapshots the archive, admits
-only declared data contributions, verifies resource existence, writes a receipt,
-and publishes a new version directory. Existing versions are never overwritten.
+only declared data contributions, rejects a declared resource that is present
+but not a regular file, writes a receipt, and publishes a new version directory.
+A declared file the publisher omitted from its archive does not block
+installation, because this build has no contribution loader that reads it.
+Existing versions are never overwritten.
 Runtime transports must dispatch this filesystem work off their async executor.
 The blocking [manager](../../../anyharness/crates/anyharness-lib/src/domains/extensions/manager.rs)
 wraps installation with a durable intent, lists registered packages, and removes
 selected versions. Every manager operation holds a cross-process management lock
 and reconciles unfinished rows before proceeding. Inventory rechecks receipts,
-manifest admission, and resource existence; it does not rehash every extracted
+manifest admission, and resource types; it does not rehash every extracted
 resource or enumerate/adopt unregistered directories. Missing or invalid packages
 produce a bounded error state. The [HTTP adapter](../../../anyharness/crates/anyharness-lib/src/api/http/extensions.rs)
 exposes `GET /v1/extensions`, `POST /v1/extensions/install`, and
@@ -171,12 +146,24 @@ analysis, not a demonstrated compatibility guarantee or an installation gate.
   copies the source into its own UUID staging directory while hashing it,
   validates the expected digest, and extracts only that snapshot. The source
   file can change afterward without changing the published package.
-- **Declared executable entrypoints are refused.** The runtime
+- **Declared executable entrypoints are never activated.** The runtime
   [manifest policy](../../../anyharness/crates/anyharness-lib/src/domains/extensions/manifest.rs)
-  rejects `main` and `browser`, dependencies/extension packs, and contributions
-  outside themes, icon themes, grammars, snippets, and language declarations.
-  Admission does not claim engine-range or API compatibility. Package scripts
-  are metadata only; the installer never invokes a package manager or process.
+  admits the declarative contributions (themes, icon themes, product icon
+  themes, grammars, snippets, and language declarations) and treats `main`,
+  `browser`, and code-backed contributions such as commands, menus, and
+  configuration as inert metadata beside them. `extensionDependencies` and
+  `extensionPack` name packages an extension host would load first; with no
+  extension host to resolve them they are stored as metadata too. A package
+  that declares no supported contribution of its own is refused. Admission does
+  not claim engine-range or API compatibility.
+  Package scripts are metadata only; the installer never invokes a package
+  manager, loads an entrypoint, or starts a process.
+- **An unshipped declared resource does not block installation.** Published
+  manifests can name configuration files their own VSIX omits; the Swift
+  language package declares `tutorial.language-configuration.json` without
+  shipping it. With no contribution reader in this build, absence is inert. A
+  declared path occupied by a directory, a symlink, or an unreadable entry
+  still fails installation and marks an installed package invalid.
 - **The archive cannot overwrite existing destination files.**
   [VSIX preflight](../../../anyharness/crates/anyharness-lib/src/adapters/extensions/vsix.rs)
   rejects traversal, Windows aliases, symlinks, and normalized/case-folded
@@ -255,16 +242,13 @@ anyharness/crates/anyharness-lib/src/adapters/extensions/
 ├── mod.rs                                    adapter registration
 ├── vsix.rs · vsix_tests.rs                    bounded archive validation/extraction
 ├── package.rs · package_tests.rs              snapshot, integrity, staging, publication
-├── management.rs                             lock, bounded reads, quarantine/removal
-└── theme_json.rs                             theme-only JSONC normalization
+└── management.rs                             lock, bounded reads, quarantine/removal
 anyharness/crates/anyharness-lib/src/domains/extensions/
 ├── mod.rs                                    domain registration
 ├── manifest.rs                               identity and declarative admission policy
 ├── installer.rs · installer_tests.rs          local install use case and receipts
 ├── model.rs · store.rs                        registered lifecycle state and SQLite access
-├── manager.rs · manager_tests.rs              install/list/remove and interruption recovery
-├── themes.rs                                 bounded declared app color reads
-└── syntax_themes.rs                          bounded foreground scope/color rules
+└── manager.rs · manager_tests.rs              install/list/remove and interruption recovery
 anyharness/crates/anyharness-lib/src/persistence/
 └── sql/0077_installed_extensions.sql          additive registration migration
 anyharness/crates/anyharness-contract/src/v1/extensions.rs   public wire models
@@ -293,8 +277,10 @@ anyharness/sdk/src/types/extensions.ts                     generated type aliase
   snapshot independence, concurrent publication, staging symlink refusal, and
   rollback after a failed publication sync.
 - [Installer tests](../../../anyharness/crates/anyharness-lib/src/domains/extensions/installer_tests.rs)
-  cover manifest identity, executable/dependency/contribution admission,
-  resource paths/existence, receipt spoofing, and preservation of existing
+  cover manifest identity (publisher and name compared without regard to ASCII
+  case, version exactly), executable/dependency/contribution admission,
+  resource path validation, tolerance of unshipped files, refusal of
+  non-regular resources, receipt spoofing, and preservation of existing
   versions. These are materialization proofs, not a complete extension lifecycle.
 
 - [Manager tests](../../../anyharness/crates/anyharness-lib/src/domains/extensions/manager_tests.rs)
@@ -319,9 +305,8 @@ anyharness/sdk/src/types/extensions.ts                     generated type aliase
 - [Installed surface tests](../../../apps/packages/product-client/src/components/extensions/marketplace/InstalledExtensions.test.tsx)
   exercise inactive status, confirmation and focus restoration, failed removal,
   disconnected/older runtimes, and separation across runtime and actor changes.
-- Installed color tests exercise explicit application, unreadable palette
-  refusal, actor changes, and bounded failure copy. Runtime manager and API tests prove registered theme
-  reads, include refusal, bounded inventory, authentication, and response shape.
+- Installed package behavior is covered by the manager and real-router tests
+  above. This build has no theme-read endpoints or theme application proofs.
 
 ## Current gaps
 
@@ -330,11 +315,9 @@ anyharness/sdk/src/types/extensions.ts                     generated type aliase
   general contribution loading, and executable-host isolation are absent. Packages remain
   inactive; the [detail surface](../../../apps/packages/product-client/src/components/extensions/marketplace/ExtensionDetails.tsx)
   communicates that boundary and shows bounded success/failure outcomes.
-- Declared color themes supply only core app colors through an explicit copy.
-  Syntax foreground colors are available through an explicit copy of supported
-  installed JSON/JSONC themes. Includes, token font styles, semantic token
-  overrides, and theme asset loading are absent.
-  Only the first 32 declared themes are offered; truncation is visible.
+- Declared theme resources are materialized but not read, applied, or exposed
+  through theme endpoints. App appearance and syntax highlighting remain owned
+  by their existing settings surfaces.
 - Featured and recommended collections have no owned source. Discovery exposes
   real registry sorting without relabeling popularity as recommendations.
 - [Compatibility analysis](../../../apps/packages/product-client/src/lib/domain/extensions/extension-compatibility.ts)
@@ -359,15 +342,15 @@ The failure surface offers retry; absent publisher documents show an explicit
 unavailability message.
 
 Local installation additionally reports typed invalid checksum/layout/identity,
-checksum mismatch, archive violation, unsupported entrypoints/dependencies/
-contributions, missing resources, existing-version, and I/O/rollback failures.
+checksum mismatch, archive violation, missing supported contributions,
+non-regular declared resources, existing-version, and I/O/rollback failures.
 The caller receives an error; the installer does not enable a partial package.
+A refusal that the package itself settles — an unsupported manifest, an unsafe
+or oversized archive, a non-regular declared resource — answers 409 with that
+reason. Only filesystem, registry-transport, and database failures answer 503
+as retryable.
 
-Syntax theme proofs are colocated in `domains/extensions/syntax_themes.rs`,
-manager/router tests, the SDK extension client test, imported syntax preference
-tests, the real highlighter test, and `InstalledExtensionSyntax.test.tsx`. They
-cover bounded admission, includes/symlink refusal, owner access, safe response
-shape, real scope colors, concurrent palette isolation, cache identity, explicit
-application/reset, preference persistence, and actor changes. No new telemetry
-event is emitted; authored query failures remain telemetry-handled and theme
-contents are not logged.
+Resource-policy proofs are colocated in the installer, manager, and real-router
+tests listed above. They cover safe handling of unshipped files, refusal of
+non-regular declared paths, and the settled 409 response for a package fault.
+No new telemetry event is emitted; package contents are not logged.

@@ -211,7 +211,7 @@ impl ExtensionManager {
         let resources = inspect_install_manifest(&packages.read_manifest(&name)?, &row.identity)?;
         if resources
             .iter()
-            .any(|path| !packages.resource_is_file(&name, path))
+            .any(|path| !packages.resource_is_safe(&name, path))
         {
             return Err(ManagementError::InvalidPackage);
         }

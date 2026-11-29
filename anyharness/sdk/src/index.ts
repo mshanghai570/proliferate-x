@@ -58,6 +58,10 @@ export type {
   AgentAuthStateDocument,
   ApplyAgentAuthStateResponse,
   NativeBridgeResponse,
+  CreateLocalApiKeyRequest,
+  LocalApiKeySummary,
+  LocalApiKeysResponse,
+  SetLocalApiKeyEnabledRequest,
 } from "./types/agent-auth.js";
 
 export type {

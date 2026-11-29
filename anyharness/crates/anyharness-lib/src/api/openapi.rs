@@ -5,6 +5,10 @@ use anyharness_contract::v1::extensions::{
     ExtensionInstallationState, ExtensionPackageErrorCode, InstallRegistryExtensionRequest,
     InstalledExtensionSummary, ListInstalledExtensionsResponse,
 };
+use anyharness_contract::v1::local_api_keys::{
+    CreateLocalApiKeyRequest, LocalApiKeySummary, LocalApiKeysResponse,
+    SetLocalApiKeyEnabledRequest,
+};
 use anyharness_contract::v1::mcp_servers::{
     CreateMcpServerRequest, ListMcpServersResponse, McpServerConfig, McpServerCredential,
     McpServerProbeFailureCode, McpServerProbeResult, McpServerRepositoryOverride, McpServerSummary,
@@ -176,6 +180,10 @@ mod support_windows;
         super::http::auth::push_revoked_jtis,
         super::http::agent_auth::put_agent_auth_state,
         super::http::agent_auth::delete_agent_auth_state,
+        super::http::local_api_keys::list,
+        super::http::local_api_keys::create,
+        super::http::local_api_keys::set_enabled,
+        super::http::local_api_keys::remove,
         super::http::agent_auth::get_native_bridge,
         super::http::agent_auth::dismiss_native_bridge,
         super::http::catalogs::get_agent_catalog_version,
@@ -320,6 +328,10 @@ mod support_windows;
         InstallRegistryExtensionRequest,
         InstalledExtensionSummary,
         ListInstalledExtensionsResponse,
+        CreateLocalApiKeyRequest,
+        LocalApiKeySummary,
+        LocalApiKeysResponse,
+        SetLocalApiKeyEnabledRequest,
         HealthResponse,
         RuntimeCapabilities,
         RuntimePressureLevel,

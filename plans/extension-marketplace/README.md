@@ -611,11 +611,15 @@ Present under `apps/packages/product-client/src/`:
   `adapters/extensions/package.rs` snapshots and verifies the source before
   inspection/extraction, stages privately in the runtime home, writes a receipt,
   and publishes an immutable version directory under an exclusive file lock.
-- The installer rejects declared Node/browser entrypoints, unresolved
-  dependencies/extension packs, unsupported contribution types, mismatched
-  publisher/name/version, invalid identities, and missing declared resources.
-  It accepts declarative package materialization only; installation does not
-  establish API compatibility or enable an extension.
+- The installer admits Node/browser entrypoints, dependencies/extension packs,
+  and code-backed contributions as inert metadata beside declarative data, but
+  rejects a package with no supported contribution of its own, mismatched
+  publisher/name/version (publisher and name ignore ASCII case), invalid
+  identities, unsafe resource paths, and declared resources that are present
+  but not regular files. A declared file omitted by the publisher is tolerated
+  because nothing here loads contributions. It accepts declarative package
+  materialization only; installation does not establish API compatibility or
+  enable an extension.
 - Archive preflight rejects traversal, symlinks, Windows drive/stream/device
   aliases, and normalized/case-folded path collisions before output. Extraction
   requires an empty destination, reads manifests within 1 MiB, bounds declared
