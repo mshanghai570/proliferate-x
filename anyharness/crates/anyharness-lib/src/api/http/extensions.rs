@@ -13,6 +13,7 @@ use super::error::ApiError;
 use crate::adapters::extensions::package::{PackageError, MAX_PACKAGE_BYTES};
 use crate::adapters::extensions::registry::{fetch_registry_package, RegistryFetchError};
 use crate::app::AppState;
+use crate::domains::extensions::installer::InstallError;
 use crate::domains::extensions::manager::ManagementError;
 use crate::domains::extensions::manifest::ExtensionPackageIdentity;
 use crate::domains::extensions::model::{ExtensionState, RegisteredExtension};
@@ -153,7 +154,17 @@ fn map_error(error: ManagementError) -> ApiError {
         ManagementError::Package(
             PackageError::InvalidChecksum | PackageError::ChecksumMismatch | PackageError::TooLarge,
         ) => registry_unusable(),
-        _ => unavailable(),
+        // A package this runtime cannot host is a settled answer, not a
+        // transient fault: report the manifest's or the archive's own reason
+        // instead of sending the caller to retry a connection that is working.
+        ManagementError::Install(InstallError::Manifest(error)) => {
+            ApiError::conflict(error.to_string(), "EXTENSION_UNSUPPORTED")
+        }
+        ManagementError::Package(PackageError::Vsix(error))
+        | ManagementError::Install(InstallError::Package(PackageError::Vsix(error))) => {
+            ApiError::conflict(error.to_string(), "EXTENSION_PACKAGE_REJECTED")
+        }
+        other => unavailable_caused(&other),
     }
 }
 
@@ -184,7 +195,12 @@ fn registry_unusable() -> ApiError {
 }
 
 fn unavailable() -> ApiError {
+    unavailable_caused(&"runtime operation failed")
+}
+
+fn unavailable_caused(cause: &dyn std::fmt::Display) -> ApiError {
     tracing::warn!(
+        error = %cause,
         error_classification = "extension_management_failed",
         "extension management unavailable"
     );

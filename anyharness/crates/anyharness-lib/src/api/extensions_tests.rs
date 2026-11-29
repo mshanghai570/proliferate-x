@@ -196,6 +196,88 @@ async fn install_route_reports_registry_miss_without_registering() {
     assert!(manager.list().unwrap().is_empty());
 }
 
+#[tokio::test]
+async fn install_route_reports_unsupported_package_as_conflict() {
+    let _lock = test_support::lock_env().await;
+    let _bearer = test_support::set_bearer_token_env(Some("extension-test-token"));
+    let _key = test_support::set_data_key_env(None);
+    let home = TestDirectory::new();
+    let mut state = state(&home);
+    let mut executable = manifest("1.0.0");
+    executable["main"] = serde_json::json!("./extension.js");
+    let (archive_path, _) = archive(&home.0, &executable, "extension/themes/demo.json");
+    let bytes = std::fs::read(&archive_path).unwrap();
+    state.extension_registry_base_url = serve(standard_routes(
+        format!("{}  demo.vsix\n", hex_sha256(&bytes)),
+        &bytes,
+    ));
+    let manager = ExtensionManager::new(state.db.clone(), home.0.clone());
+    let router = build_router(state);
+    let response = router
+        .oneshot(install_request(serde_json::json!({
+            "namespace": "example",
+            "name": "demo",
+            "version": "1.0.0",
+        })))
+        .await
+        .unwrap();
+    // Declarative-only installs make this a settled answer, not a retryable
+    // runtime fault.
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+    let bytes = to_bytes(response.into_body(), 1024 * 1024).await.unwrap();
+    let text = String::from_utf8_lossy(&bytes);
+    assert!(text.contains("EXTENSION_UNSUPPORTED"), "{text}");
+    assert!(!text.contains("EXTENSION_MANAGEMENT_FAILED"), "{text}");
+    assert!(manager.list().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn install_route_rejects_an_unsafe_archive_as_conflict() {
+    use std::io::Write;
+    use zip::write::SimpleFileOptions;
+    use zip::{CompressionMethod, ZipWriter};
+
+    let _lock = test_support::lock_env().await;
+    let _bearer = test_support::set_bearer_token_env(Some("extension-test-token"));
+    let _key = test_support::set_data_key_env(None);
+    let home = TestDirectory::new();
+    let mut state = state(&home);
+    let path = home.0.join("unsafe.vsix");
+    let mut writer = ZipWriter::new(std::fs::File::create(&path).unwrap());
+    let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+    writer
+        .start_file("extension/package.json", options)
+        .unwrap();
+    writer
+        .write_all(&serde_json::to_vec(&manifest("1.0.0")).unwrap())
+        .unwrap();
+    writer
+        .start_file("extension/../../escape.json", options)
+        .unwrap();
+    writer.write_all(b"{}").unwrap();
+    writer.finish().unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    state.extension_registry_base_url = serve(standard_routes(
+        format!("{}  demo.vsix\n", hex_sha256(&bytes)),
+        &bytes,
+    ));
+    let manager = ExtensionManager::new(state.db.clone(), home.0.clone());
+    let router = build_router(state);
+    let response = router
+        .oneshot(install_request(serde_json::json!({
+            "namespace": "example",
+            "name": "demo",
+            "version": "1.0.0",
+        })))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+    let bytes = to_bytes(response.into_body(), 1024 * 1024).await.unwrap();
+    let text = String::from_utf8_lossy(&bytes);
+    assert!(text.contains("EXTENSION_PACKAGE_REJECTED"), "{text}");
+    assert!(manager.list().unwrap().is_empty());
+}
+
 #[test]
 fn extensions_openapi_declares_routes_and_typed_inactive_state() {
     let api: Value = serde_json::from_str(&super::openapi::openapi_json()).unwrap();

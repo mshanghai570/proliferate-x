@@ -3,6 +3,7 @@ import { Badge } from "#product/primitives/Badge";
 import { ArrowLeft } from "#product/primitives/icons/core";
 import type { ExtensionRef } from "#product/lib/domain/extensions/extension-models";
 import { resolveExtensionContentUrl } from "#product/lib/domain/extensions/extension-content";
+import { AnyHarnessError } from "@anyharness/sdk";
 import { useExtensionDetail, type ExtensionDetailTab } from "#product/hooks/extensions/ui/use-extension-detail";
 import { useExtensionInstallation } from "#product/hooks/access/extensions/use-extension-installation";
 import { EXTENSION_MARKETPLACE_COPY as copy } from "#product/copy/extensions/marketplace";
@@ -10,6 +11,11 @@ import { ExtensionRegistryFailure } from "./ExtensionRegistryFailure";
 import { ExtensionDocument } from "./ExtensionDocument";
 
 const detailTabs: ExtensionDetailTab[] = ["About", "Changelog", "Versions", "Capabilities"];
+
+/** The runtime explains why a package cannot be installed; show it verbatim. */
+function installFailureDetail(error: unknown): string | null {
+  return error instanceof AnyHarnessError ? error.problem.detail ?? null : null;
+}
 
 export function ExtensionDetails({ extensionRef, onBack }: { extensionRef: ExtensionRef; onBack: () => void }) {
   const { tab, setTab, metadata, manifest, compatibility, headingRef } = useExtensionDetail(extensionRef);
@@ -46,7 +52,7 @@ export function ExtensionDetails({ extensionRef, onBack }: { extensionRef: Exten
             </Button>
             {!runtimeAvailable && <p id="extension-install-status" className="max-w-2xl text-ui text-muted-foreground">{copy.installUnavailable}</p>}
             {install.isSuccess && <p role="status" className="max-w-2xl text-ui text-muted-foreground">{copy.installSuccess}</p>}
-            {install.isError && <p role="alert" className="max-w-2xl text-ui text-destructive">{copy.installFailure}</p>}
+            {install.isError && <p role="alert" className="max-w-2xl text-ui text-destructive">{installFailureDetail(install.error) ?? copy.installFailure}</p>}
             {!extension.verified && <p className="max-w-2xl text-ui-sm text-muted-foreground">{copy.unverified}</p>}
           </header>
           <div className="flex flex-wrap gap-1 border-y border-border px-5 py-2" aria-label="Extension sections">
