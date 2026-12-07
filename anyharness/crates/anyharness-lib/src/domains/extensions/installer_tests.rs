@@ -258,7 +258,7 @@ fn refuses_a_declared_resource_that_is_not_a_regular_file() {
     assert!(matches!(
         install_local_vsix(&root.0, &path, &identity("1.0.0"), &digest),
         Err(InstallError::InvalidResource(resource))
-            if resource == PathBuf::from("themes/demo.json")
+            if resource.as_path() == Path::new("themes/demo.json")
     ));
     assert_eq!(
         fs::read_dir(root.0.join("extensions/packages"))

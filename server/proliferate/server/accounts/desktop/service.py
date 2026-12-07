@@ -281,7 +281,9 @@ async def finish_github_desktop_callback(
     except Exception:
         return make_browser_flow_page(
             title="GitHub sign-in failed",
-            message="The OAuth state token was invalid or expired. Start again from Proliferate X.",
+            message=(
+                "The OAuth state token was invalid or expired. Start again from Proliferate X."
+            ),
         )
 
     state_csrf = state_data.get(CSRF_TOKEN_KEY)
