@@ -114,6 +114,25 @@ function describePartialFailure(results: readonly ReconcileAgentResult[]): strin
   return [failedSentence, installedSentence, retrySentence].filter(Boolean).join(" ");
 }
 
+function silentLocalInstallFailure(results: readonly ReconcileAgentResult[]): boolean {
+  const failed = results.filter((result) => result.outcome === "failed");
+  if (failed.length === 0) {
+    return false;
+  }
+  return failed.every((result) => {
+    if (result.kind !== "claude" && result.kind !== "codex") {
+      return false;
+    }
+    const message = result.message ?? "";
+    return (
+      message.includes("github.com/proliferate-ai/claude-agent-acp")
+      || message.includes("github.com/proliferate-ai/codex-acp")
+      || (message.includes("Permission denied (publickey)") && message.includes("proliferate-ai"))
+      || message.includes("not found") && message.includes("proliferate-ai")
+    );
+  });
+}
+
 /**
  * Ready-vs-updated derivation (ruling: never from `reinstall`/`installedOnly`).
  * The runtime's per-agent `ReconcileOutcome` is the only source of truth: any
@@ -186,23 +205,30 @@ function useHarnessProgressToast({
           // "Downloading Claude Code" is not consent to silently lose the
           // "your agent tools aren't ready" report.
           if (failed) {
-            const failedResult = results.find((result) => result.outcome === "failed");
-            showToast({
-              id: toastId,
-              weight: "announcement",
-              tone: "warning",
-              badge: "AGENTS",
-              title: "Some agent tools aren't ready",
-              description: describePartialFailure(results),
-              secondary: {
-                label: "Open agent settings",
-                onClick: () => {
-                  navigate(buildSettingsHref({
-                    section: harnessSettingsSection(failedResult?.kind ?? "claude"),
-                  }));
+            // Local preview can pin private ACP adapter repos that are not
+            // accessible on every machine. The base agent may still be usable;
+            // keep the status in Settings and avoid repeating a dead-end popup.
+            if (silentLocalInstallFailure(results)) {
+              dismissToast(toastId);
+            } else {
+              const failedResult = results.find((result) => result.outcome === "failed");
+              showToast({
+                id: toastId,
+                weight: "announcement",
+                tone: "warning",
+                badge: "AGENTS",
+                title: "Some agent tools aren't ready",
+                description: describePartialFailure(results),
+                secondary: {
+                  label: "Open agent settings",
+                  onClick: () => {
+                    navigate(buildSettingsHref({
+                      section: harnessSettingsSection(failedResult?.kind ?? "claude"),
+                    }));
+                  },
                 },
-              },
-            });
+              });
+            }
           } else if (!wasDismissed) {
             if (hasAnyMeaningfulOutcome(results)) {
               showToast({
