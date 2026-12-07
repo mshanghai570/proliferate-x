@@ -254,3 +254,27 @@ pub(crate) fn launch_profile(
                 .into(),
         })
 }
+
+/// Whether a readable local vault would supply OpenCode's launch credential.
+/// Readiness and launch admission ask this same question so the settings surface
+/// cannot show a setup gate for a key the launcher will actually inject. A
+/// hosted runtime never consults the vault, and a managed auth document always
+/// wins inside [`launch_profile`].
+pub(crate) fn provides_credentials(home: &std::path::Path) -> bool {
+    if crate::domains::agents::runtime::RuntimeSurface::from_env()
+        != crate::domains::agents::runtime::RuntimeSurface::Local
+    {
+        return false;
+    }
+    let state = match route_auth::load_effective_state(
+        home,
+        route_auth::current_server_origin().as_deref(),
+    ) {
+        Ok(state) => state,
+        Err(_) => return false,
+    };
+    matches!(
+        route_auth::resolve_profile(state.as_ref(), "opencode"),
+        Ok(crate::domains::agents::route_auth::AgentRuntimeAuthProfile::Native)
+    ) && launch_profile(home).is_ok_and(|profile| profile.is_some())
+}

@@ -259,12 +259,16 @@ pub fn resolve_launch_agent(
     apply_launch_route_upgrade(resolved, descriptor, runtime_home)
 }
 
-/// The ONE place a resolved agent absorbs its enrolled agent-auth route. Both the
-/// settings read and the launch path go through it, which is precisely how they
-/// are kept from disagreeing (agent-distribution.md's route-aware law).
+/// The ONE place a resolved agent absorbs a launch credential that lives outside
+/// the ambient/workspace env: an enrolled agent-auth route or, on the local
+/// surface only, OpenCode's encrypted provider-key vault. Both the settings read
+/// and the launch path go through it, which is precisely how they are kept from
+/// disagreeing (agent-distribution.md's route-aware law).
 ///
-/// A no-op when the agent is already credential-ready (the route has nothing to
-/// add) or when no route is in effect for this harness.
+/// A no-op when the agent is already credential-ready (nothing has anything to
+/// add) or when neither credential source is in effect for this harness. A
+/// managed route is checked first and always wins; the local vault only fills
+/// an absent managed slot.
 fn apply_launch_route_upgrade(
     mut resolved: ResolvedAgent,
     descriptor: &AgentDescriptor,
@@ -274,26 +278,29 @@ fn apply_launch_route_upgrade(
         resolved.credential_state,
         CredentialState::Ready | CredentialState::ReadyViaLocalAuth
     );
-    if already_ready
-        || !crate::domains::agents::route_auth::launch_route_provides_credentials(
-            runtime_home,
-            descriptor.kind.as_str(),
-        )
-    {
+    let managed_route = crate::domains::agents::route_auth::launch_route_provides_credentials(
+        runtime_home,
+        descriptor.kind.as_str(),
+    );
+    let local_vault = !managed_route
+        && matches!(descriptor.kind, AgentKind::OpenCode)
+        && crate::domains::agents::local_api_keys::provides_credentials(runtime_home);
+    if already_ready || !(managed_route || local_vault) {
         return resolved;
     }
     let upgraded = route_credentials_upgrade_status(resolved.status);
     if upgraded == ResolvedAgentStatus::Ready {
-        // The route supplies credentials the launcher injects at spawn.
-        // `ReadyViaLocalAuth` is the closest existing state: ready via a
-        // non-env, runtime-materialized credential rather than a workspace
-        // env var.
+        // The route or local vault supplies credentials the launcher injects at
+        // spawn. `ReadyViaLocalAuth` is the closest existing state: ready via a
+        // non-env, runtime-materialized credential rather than a workspace env
+        // var.
         resolved.credential_state = CredentialState::ReadyViaLocalAuth;
-        // Record the PROVENANCE of that readiness. Route-upgraded-ready and
+        // Record the PROVENANCE of a managed route. Route-upgraded-ready and
         // natively-ready are the same `credential_state` on the wire, so a
         // consumer that means "the vendor CLI is logged in" (first-run adoption,
-        // CLI status chrome) needs this flag to tell them apart.
-        resolved.credentials_from_route = true;
+        // CLI status chrome) needs this flag to tell them apart. A local vault
+        // key is deliberately not a managed route.
+        resolved.credentials_from_route = managed_route;
     }
     resolved.status = upgraded;
     resolved
@@ -316,6 +323,9 @@ fn route_credentials_upgrade_status(status: ResolvedAgentStatus) -> ResolvedAgen
     }
 }
 
+#[cfg(test)]
+#[path = "local_vault_tests.rs"]
+mod local_vault_tests;
 #[cfg(test)]
 #[path = "service_tests.rs"]
 mod tests;

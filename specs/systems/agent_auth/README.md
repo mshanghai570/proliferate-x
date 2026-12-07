@@ -150,6 +150,13 @@ cannot be decrypted, launch refuses with a plain-words error rather than
 silently dropping the key the user saved. Other harnesses never read this
 vault, and its records never enter the courier or the managed state document.
 
+Readiness takes the same decision as launch: through `apply_launch_route_upgrade`,
+a readable local vault clears OpenCode's credential gap on both the settings read
+and launch admission, so Home never demands setup for a key that would be
+injected at spawn. The provenance stays honest — `credentialsFromRoute` is only
+set for a managed route — and a cloud-surface runtime never consults the local
+vault.
+
 ## 2 · Data
 
 ### Server tables ([db/models/agent_gateway.py](../../../server/proliferate/db/models/agent_gateway.py))

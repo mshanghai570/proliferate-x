@@ -1,5 +1,5 @@
 use super::model::LocalApiKeyInput;
-use super::{launch_profile, LocalApiKeyError, LocalApiKeyManager};
+use super::{launch_profile, provides_credentials, LocalApiKeyError, LocalApiKeyManager};
 use crate::app::test_support::lock_env;
 use crate::domains::agents::route_auth::profile::ResolvedSource;
 use crate::domains::agents::route_auth::test_support::TempHome;
@@ -71,6 +71,7 @@ async fn launch_profile_delivers_the_key_as_an_api_key_env() {
         .await
         .expect("profile")
         .expect("sources");
+    assert!(with_data_key(|| provides_credentials(home.path())).await);
     let AgentRuntimeAuthProfile::Sources(sources) = profile else {
         panic!("expected local api key sources");
     };
@@ -194,6 +195,7 @@ async fn managed_state_takes_precedence_over_local_keys() {
         .await
         .expect("profile")
         .is_none());
+    assert!(!with_data_key(|| provides_credentials(home.path())).await);
     assert!(matches!(
         manager.create(input()),
         Err(LocalApiKeyError::ManagedAuth)
