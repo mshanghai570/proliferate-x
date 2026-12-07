@@ -122,14 +122,26 @@ pub fn open_external(url: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub async fn pick_folder() -> Result<Option<String>, String> {
-    let result = tokio::task::spawn_blocking(|| {
-        rfd::FileDialog::new()
+pub async fn pick_folder(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    // rfd's folder panel is an AppKit sheet, and on macOS it must be created on
+    // the main thread. `spawn_blocking` ran it on a worker thread, where rfd
+    // refuses ("Fallback Sync Dialog Must Be Spawned On Main Thread") and the
+    // picker reported itself unavailable instead of opening — which is why a
+    // local folder could not be added. Same main-thread hand-off the provider
+    // key prompt uses; the modal blocks the main thread, so the wait for its
+    // answer stays off the async runtime.
+    let (sender, receiver) = std::sync::mpsc::channel();
+    app.run_on_main_thread(move || {
+        let picked = rfd::FileDialog::new()
             .set_title("Select Project Folder")
-            .pick_folder()
+            .pick_folder();
+        let _ = sender.send(picked);
     })
-    .await
-    .map_err(|e| format!("Dialog failed: {e}"))?;
+    .map_err(|_| "Could not open the folder picker.".to_string())?;
+    let result = tokio::task::spawn_blocking(move || receiver.recv())
+        .await
+        .map_err(|e| format!("Dialog failed: {e}"))?
+        .map_err(|_| "The folder picker did not complete.".to_string())?;
 
     Ok(result.map(|p| p.to_string_lossy().to_string()))
 }
