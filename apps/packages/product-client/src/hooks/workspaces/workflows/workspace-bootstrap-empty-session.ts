@@ -32,6 +32,31 @@ import {
   isWorkspaceSetupSessionId,
 } from "#product/lib/domain/workspaces/selection/setup-session";
 
+/**
+ * Which harness the empty-workspace bootstrap asks for launch options.
+ *
+ * The saved default wins while it is a ready agent. Otherwise the first ready
+ * agent is asked, because a workspace whose providers are configured must be
+ * able to open its first chat: asking only for a stale or unset default
+ * returned no launch options at all, and the chat then told the user to
+ * configure an agent they had already configured.
+ */
+function resolveBootstrapHarnessKind(
+  preferences: ChatLaunchPreferences,
+  agentsByKind: ReadonlyMap<string, { readiness: string }>,
+): string | null {
+  const preferred = preferences.defaultChatAgentKind;
+  if (preferred && agentsByKind.get(preferred)?.readiness === "ready") {
+    return preferred;
+  }
+  for (const [kind, agent] of agentsByKind) {
+    if (agent.readiness === "ready") {
+      return kind;
+    }
+  }
+  return null;
+}
+
 export async function handleEmptyWorkspaceBootstrap(
   input: {
     agentsByKind: ReadonlyMap<string, { readiness: string }>;
@@ -111,11 +136,16 @@ export async function handleEmptyWorkspaceBootstrap(
   }
 
   const runtimeLaunchOptionsStartedAt = startLatencyTimer();
-  const requestedHarnessKind = input.preferences.defaultChatAgentKind;
-  const runtimeLaunchOptions = await getAgentLaunchOptions(
-    input.workspaceConnection,
-    requestedHarnessKind,
-  ).catch(() => null);
+  const requestedHarnessKind = resolveBootstrapHarnessKind(
+    input.preferences,
+    input.agentsByKind,
+  );
+  const runtimeLaunchOptions = requestedHarnessKind
+    ? await getAgentLaunchOptions(
+      input.workspaceConnection,
+      requestedHarnessKind,
+    ).catch(() => null)
+    : null;
 
   logLatency("workspace.select.runtime_launch_options_loaded", {
     workspaceId: input.workspaceId,
@@ -134,6 +164,7 @@ export async function handleEmptyWorkspaceBootstrap(
   const defaultLaunch = resolveEffectiveLaunchSelection(
     launchAgents,
     input.preferences,
+    requestedHarnessKind,
   );
   const activeSessionId = deps.getActiveSessionId();
   const activeSession = activeSessionId

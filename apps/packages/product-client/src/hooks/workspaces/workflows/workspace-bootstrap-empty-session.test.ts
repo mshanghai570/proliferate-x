@@ -48,7 +48,7 @@ describe("handleEmptyWorkspaceBootstrap", () => {
     const markWorkspaceBootstrappedInSession = vi.fn();
 
     const result = await handleEmptyWorkspaceBootstrap({
-      agentsByKind: {} as never,
+      agentsByKind: new Map(),
       latencyFlowId: null,
       logicalWorkspaceId: "logical-workspace-1",
       measurementOperationId: null,
@@ -92,7 +92,7 @@ describe("handleEmptyWorkspaceBootstrap", () => {
       markWorkspaceBootstrappedInSession: vi.fn(),
     };
     const input = {
-      agentsByKind: {} as never,
+      agentsByKind: new Map(),
       latencyFlowId: null,
       logicalWorkspaceId: "logical-workspace-1",
       measurementOperationId: null,
@@ -194,6 +194,76 @@ describe("handleEmptyWorkspaceBootstrap", () => {
       .toBe("runtime-session-1");
   });
 
+  it("opens the first chat on a ready harness when no default is configured", async () => {
+    const createdSessionId = "client-session:opencode:new";
+    const createEmptySessionWithResolvedConfig = vi.fn(async (options: {
+      agentKind: string;
+      modelId: string;
+      workspaceId: string;
+    }) => {
+      putSessionRecord({
+        ...createEmptySessionRecord(createdSessionId, options.agentKind, {
+          workspaceId: options.workspaceId,
+          materializedSessionId: "runtime-session-1",
+          modelId: options.modelId,
+        }),
+        status: "idle",
+        transcriptHydrated: true,
+      });
+      useSessionSelectionStore.getState().setActiveSessionId(createdSessionId);
+      return createdSessionId;
+    });
+    const deps = {
+      clearLastViewedSession: vi.fn(),
+      createEmptySessionWithResolvedConfig: createEmptySessionWithResolvedConfig as never,
+      fetchWorkspaceSessions: vi.fn().mockResolvedValue([]) as never,
+      getActiveSessionId: () => useSessionSelectionStore.getState().activeSessionId,
+      getPendingWorkspaceEntry: () => null,
+      getSessionRecord,
+      markWorkspaceBootstrappedInSession: vi.fn(),
+    };
+    const input = {
+      agentsByKind: new Map<string, { readiness: string }>([
+        ["claude", { readiness: "install_required" }],
+        ["opencode", { readiness: "ready" }],
+      ]),
+      latencyFlowId: null,
+      logicalWorkspaceId: "logical-workspace-1",
+      measurementOperationId: null,
+      preferences: {
+        defaultChatAgentKind: "",
+        defaultChatModelIdByAgentKind: {},
+        chatModelVisibilityOverridesByAgentKind: {},
+      },
+      requestOptions: undefined,
+      sessions: [],
+      shouldClearLastViewedSession: true,
+      startedAt: performance.now(),
+      timeoutMs: 100,
+      workspaceConnection: {
+        anyharnessWorkspaceId: "anyharness-workspace-1",
+        runtimeUrl: "http://runtime.test",
+      } as never,
+      workspaceId: "materialized-workspace-1",
+      isCurrent: () => true,
+    } as const;
+    mocks.getAgentLaunchOptions.mockResolvedValue(
+      launchOptionsResponse("opencode", "claude-sonnet-4-6"),
+    );
+
+    const result = await handleEmptyWorkspaceBootstrapWithRecovery(input as never, deps);
+
+    expect(mocks.getAgentLaunchOptions).toHaveBeenCalledWith(
+      expect.anything(),
+      "opencode",
+    );
+    expect(createEmptySessionWithResolvedConfig).toHaveBeenCalledWith(expect.objectContaining({
+      agentKind: "opencode",
+      modelId: "claude-sonnet-4-6",
+    }));
+    expect(result).toEqual({ shouldReturn: false, enteredRecovery: false });
+  });
+
   it("retains and rematerializes one selected projected shell only after explicit Retry", async () => {
     const projectedSessionId = "client-session:claude:recovery";
     const createEmptySessionWithResolvedConfig = vi.fn()
@@ -291,16 +361,16 @@ describe("handleEmptyWorkspaceBootstrap", () => {
   });
 });
 
-function launchOptionsResponse() {
+function launchOptionsResponse(harnessKind = "claude", modelId = "sonnet") {
   return {
-    harnessKind: "claude",
+    harnessKind,
     basisRevision: "basis-1",
     revision: 1,
     state: "observed",
     options: {
-      models: [{ id: "sonnet", observedName: "Sonnet", observedDescription: null }],
+      models: [{ id: modelId, observedName: modelId, observedDescription: null }],
       controls: [],
-      defaults: { modelId: "sonnet", controlValues: {} },
+      defaults: { modelId, controlValues: {} },
     },
     observedAt: null,
     probeAttemptedAt: null,
