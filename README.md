@@ -1,15 +1,10 @@
 <div align="center">
 
 <p>
-  <img src="./assets/readme/proliferate-x-icon.png" width="128" alt="Proliferate X" />
+  <img src="./assets/readme/proliferate-x-icon.png" width="128" alt="Proliferate X app icon" />
 </p>
 
-<p>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/proliferate-wordmark-dark.svg" />
-    <img src="./assets/readme/proliferate-wordmark-light.svg" width="360" alt="Proliferate X" />
-  </picture>
-</p>
+<h1>Proliferate X</h1>
 
 <h3>The open-source AI IDE, built for a local-first macOS workflow</h3>
 
@@ -33,7 +28,7 @@ Each task gets an isolated git worktree for its branch, terminal, conversation, 
   &nbsp;&bull;&nbsp;
   <a href="#build-and-run-from-source">Build from source</a>
   &nbsp;&bull;&nbsp;
-  <a href="#what-this-fork-adds">Fork features</a>
+  <a href="#new-in-proliferate-x">New features</a>
   &nbsp;&bull;&nbsp;
   <a href="./specs/README.md">System specs</a>
 </p>
@@ -56,7 +51,7 @@ storage keys — so existing accounts, auth callbacks, and self-hosted deploymen
 keep working. Everything below is an addition or a hardening change on top of
 upstream, and the feature list is limited to what this build actually ships.
 
-## What this fork adds
+## New in Proliferate X
 
 | Area | What it does |
 | --- | --- |
