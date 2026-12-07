@@ -12,6 +12,11 @@ export interface GitHubRepositoryPickerAccessInput {
   query: string | null;
   cursor: string | null;
   limit: number;
+  /**
+   * Managed Cloud flows need org + installation. Local clone flows only need a
+   * connected GitHub user authorization to browse accessible repos.
+   */
+  requireOrganization?: boolean;
 }
 
 /** Cloud SDK React ownership for GitHub authorization, installation, and catalog access. */
@@ -21,16 +26,18 @@ export function useGitHubRepositoryPickerAccess({
   query,
   cursor,
   limit,
+  requireOrganization = true,
 }: GitHubRepositoryPickerAccessInput) {
   const userAuthorization = useGitHubAppUserAuthorizationStatus(enabled);
   const startUserAuthorization = useStartGitHubAppUserAuthorization();
   const installation = useGitHubAppInstallationStatus(
     organizationId,
-    enabled && organizationId !== null,
+    enabled && organizationId !== null && requireOrganization,
   );
   const startInstallation = useStartGitHubAppInstallation();
-  const prerequisitesReady = userAuthorization.data?.connected === true
-    && installation.data?.installed === true;
+  const userAuthorized = userAuthorization.data?.connected === true;
+  const installationReady = !requireOrganization || installation.data?.installed === true;
+  const prerequisitesReady = userAuthorized && installationReady;
   const catalog = useGitHubAppAccessibleRepos(
     { query, cursor, limit },
     enabled && prerequisitesReady,

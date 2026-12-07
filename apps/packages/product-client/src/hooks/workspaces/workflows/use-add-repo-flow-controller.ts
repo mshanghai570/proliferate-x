@@ -208,6 +208,8 @@ export function useAddRepoFlowController({
     onCopyText: host.clipboard.writeText,
     // The clone path never adds a Cloud environment; select is overridden below.
     onEnvironmentAdded: () => {},
+    // Local clone can proceed via manual owner/repo entry without an org.
+    requireOrganization: false,
   });
 
   // What the step the user is ON still has to get past, before the waiting

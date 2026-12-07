@@ -41,6 +41,11 @@ export interface UseAddCloudEnvironmentInput {
    */
   onRepositorySelected?: (repo: GitRepoIdentity) => void;
   onEnvironmentAdded: (repoId: string) => void;
+  /**
+   * Managed Cloud flows require an active organization. Local clone flows can
+   * continue without one by using manual owner/repo entry.
+   */
+  requireOrganization?: boolean;
 }
 
 /** Picker state and sequencing over the ProductClient Cloud access seams. */
@@ -54,6 +59,7 @@ export function useAddCloudEnvironment({
   onCopyText,
   onRepositorySelected,
   onEnvironmentAdded,
+  requireOrganization = true,
 }: UseAddCloudEnvironmentInput): CloudRepoPickerProps {
   const [query, setQuery] = useState("");
   const [manualValue, setManualValue] = useState("");
@@ -74,6 +80,7 @@ export function useAddCloudEnvironment({
     query: debouncedQuery || null,
     cursor,
     limit: REPO_PAGE_LIMIT,
+    requireOrganization,
   });
   const {
     validateAuthority,
@@ -162,6 +169,7 @@ export function useAddCloudEnvironment({
       userAuthorizationReturnTo,
       installationReturnTo,
     ),
+    requireOrganization,
   }), [
     authorizeUser,
     canManageGitHubAppInstallation,
@@ -177,6 +185,7 @@ export function useAddCloudEnvironment({
     userAuthorization.data?.connected,
     userAuthorization.isLoading,
     userAuthorizationReturnTo,
+    requireOrganization,
   ]);
 
   const repositoryById = useMemo(() => {

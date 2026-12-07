@@ -39,6 +39,7 @@ export function buildGitHubAppPrerequisiteBlocker({
   onInstallGitHubApp,
   onCopyAdminRequest,
   returnSurface,
+  requireOrganization = true,
 }: {
   organizationId: string | null;
   canManageGitHubAppInstallation: boolean;
@@ -53,12 +54,17 @@ export function buildGitHubAppPrerequisiteBlocker({
   onInstallGitHubApp: () => void;
   onCopyAdminRequest: () => void;
   returnSurface: "desktop" | "web";
+  /**
+   * Managed Cloud add flows require an active organization. Local-only clone
+   * flows can continue without one by using manual owner/repo entry.
+   */
+  requireOrganization?: boolean;
 }): CloudRepoPickerBlockerView | null {
   const returnGuidance = returnSurface === "desktop"
     ? "GitHub opens in your browser, then returns you to Proliferate X Desktop."
     : "GitHub opens and returns you to Proliferate X in this browser.";
 
-  if (!organizationId) {
+  if (!organizationId && requireOrganization) {
     return {
       title: "Organization required",
       description: "Cloud environments require an active organization before repositories can be added.",
@@ -71,13 +77,13 @@ export function buildGitHubAppPrerequisiteBlocker({
     };
   }
 
-  if (userAuthorizationLoading || installationLoading) {
+  if (userAuthorizationLoading || (requireOrganization && installationLoading)) {
     return {
       title: "Checking GitHub App access",
       description: "Proliferate X is checking your GitHub authorization and organization installation.",
       steps: buildGitHubSetupSteps({
         userAuthorized: userAuthorizationConnected,
-        installationInstalled,
+        installationInstalled: requireOrganization ? installationInstalled : true,
         returnGuidance,
       }),
     };
@@ -88,10 +94,12 @@ export function buildGitHubAppPrerequisiteBlocker({
       title: userAuthorizationNeedsReconnect
         ? "Reauthorize GitHub App"
         : "Authorize GitHub App",
-      description: "Authorize the Proliferate GitHub App so Cloud can use your GitHub identity for repository access.",
+      description: requireOrganization
+        ? "Authorize the Proliferate GitHub App so Cloud can use your GitHub identity for repository access."
+        : "Authorize the Proliferate GitHub App so Proliferate X can browse your GitHub repositories.",
       steps: buildGitHubSetupSteps({
         userAuthorized: false,
-        installationInstalled: false,
+        installationInstalled: requireOrganization ? false : true,
         returnGuidance,
       }),
       actionLabel: userAuthorizationNeedsReconnect
@@ -102,7 +110,7 @@ export function buildGitHubAppPrerequisiteBlocker({
     };
   }
 
-  if (!installationInstalled) {
+  if (requireOrganization && !installationInstalled) {
     if (canManageGitHubAppInstallation) {
       return {
         title: "Install GitHub App",
