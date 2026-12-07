@@ -30,6 +30,8 @@ Each task gets an isolated git worktree for its branch, terminal, conversation, 
   &nbsp;&bull;&nbsp;
   <a href="#new-in-proliferate-x">New features</a>
   &nbsp;&bull;&nbsp;
+  <a href="#screenshots">Screenshots</a>
+  &nbsp;&bull;&nbsp;
   <a href="./specs/README.md">System specs</a>
 </p>
 
@@ -65,6 +67,35 @@ upstream, and the feature list is limited to what this build actually ships.
 | **Preferences file** | Versioned export and import of portable preferences, with secrets and sessions never included |
 | **Launch and install reliability** | Start the first chat on the configured agent, open the folder picker natively, keep install manifests after partial failures, and browse repos cloned from a personal account without an organization |
 | **Intel preview packaging** | A GitHub Actions workflow that builds, verifies, and uploads a checksummed Intel DMG |
+
+## Screenshots
+
+<p align="center">
+  <img src="./assets/readme/screenshots/new-chat.png" width="880" alt="Proliferate X workspace with the sidebar destinations and a new-chat composer" />
+</p>
+
+**New chat.** The workspace opens on a single prompt box. Pick a repository,
+describe the task — with `@mentions` and `/commands` — and choose the model.
+Workspaces, Workflows, Extensions, and Support sit in the sidebar; the start
+page offers adding a GitHub repository or configuring default harnesses.
+
+<p align="center">
+  <img src="./assets/readme/screenshots/extensions.png" width="880" alt="Extensions destination showing Open VSX discovery results" />
+</p>
+
+**Extensions.** Browse Open VSX by name, description, or publisher, filtered by
+category and sorted by popularity, then open a package to read its About,
+Changelog, Versions, and Capabilities. **Discover** and **Installed** switch the
+list.
+
+<p align="center">
+  <img src="./assets/readme/screenshots/agent-settings.png" width="880" alt="Agent settings for OpenCode showing runtime status, providers, and models" />
+</p>
+
+**Agent settings.** Each harness has one page: runtime readiness on this machine,
+its providers, and its model inventory. OpenCode's provider surface adds
+OpenAI-compatible endpoints for local sessions, alongside custom agents, skills,
+and MCP servers in the same column.
 
 ### The macOS surfaces in this build
 
