@@ -154,6 +154,23 @@ pub fn install_agent_with_pins(
     install_agent_with_pins_and_progress(descriptor, runtime_home, options, catalog_pins, None)
 }
 
+fn record_installed_artifacts(
+    runtime_home: &Path,
+    descriptor: &AgentDescriptor,
+    installed: &[InstalledArtifactResult],
+) {
+    seed::mark_installed_artifacts_user_modified(runtime_home, &descriptor.kind, installed);
+    if let Err(error) =
+        super::manifest::record_artifacts(runtime_home, descriptor.kind.as_str(), installed)
+    {
+        tracing::warn!(
+            agent = descriptor.kind.as_str(),
+            error = %error,
+            "failed to write install manifest"
+        );
+    }
+}
+
 pub fn install_agent_with_pins_and_progress(
     descriptor: &AgentDescriptor,
     runtime_home: &Path,
@@ -225,7 +242,7 @@ pub fn install_agent_with_pins_and_progress(
         }
     }
 
-    {
+    let process_outcome = (|| {
         let process_options = options_for_role(options, &plan, &ArtifactRole::AgentProcess);
         let source = require_source(catalog_pins, descriptor, &ArtifactRole::AgentProcess)?;
         let version = super::install_policy::effective_pin(
@@ -233,7 +250,7 @@ pub fn install_agent_with_pins_and_progress(
             descriptor,
             &ArtifactRole::AgentProcess,
         );
-        let result = pinned::install_agent_process_from_pin(
+        pinned::install_agent_process_from_pin(
             &source,
             version.as_deref(),
             &descriptor.kind,
@@ -241,8 +258,10 @@ pub fn install_agent_with_pins_and_progress(
             runtime_home,
             process_options.reinstall,
             reporter,
-        )?;
-        if let Some(result) = result {
+        )
+    })();
+    match process_outcome {
+        Ok(Some(result)) => {
             if let Some(reporter) = reporter {
                 reporter.report(
                     &ArtifactRole::AgentProcess,
@@ -260,7 +279,8 @@ pub fn install_agent_with_pins_and_progress(
                 "installed managed agent artifact"
             );
             installed.push(result);
-        } else {
+        }
+        Ok(None) => {
             if let Some(reporter) = reporter {
                 reporter.report(
                     &ArtifactRole::AgentProcess,
@@ -270,18 +290,21 @@ pub fn install_agent_with_pins_and_progress(
                 )
             }
         }
+        Err(error) => {
+            if let Some(reporter) = reporter {
+                reporter.report(
+                    &ArtifactRole::AgentProcess,
+                    InstallProgressPhase::Failed,
+                    0,
+                    None,
+                )
+            }
+            record_installed_artifacts(runtime_home, descriptor, &installed);
+            return Err(error);
+        }
     }
 
-    seed::mark_installed_artifacts_user_modified(runtime_home, &descriptor.kind, &installed);
-    if let Err(error) =
-        super::manifest::record_artifacts(runtime_home, descriptor.kind.as_str(), &installed)
-    {
-        tracing::warn!(
-            agent = descriptor.kind.as_str(),
-            error = %error,
-            "failed to write install manifest"
-        );
-    }
+    record_installed_artifacts(runtime_home, descriptor, &installed);
 
     Ok(installed)
 }
